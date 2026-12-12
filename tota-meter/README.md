@@ -2,7 +2,7 @@
 
 DPS meter and Build Tester for **Shroud of the Avatar**, made for [Tools of the Avatar](https://tota.149600000.xyz). It counts only **your** damage and **your pet's**; other players and party members are ignored.
 
-Version 1.2.0 · slug `tota-meter` · minimum Lua API 25.
+Version 1.3.0 · slug `tota-meter` · minimum Lua API 25.
 
 ## Install
 1. Copy this `tota-meter` folder into your Lua folder (type `/lua path` in game to find it), or unzip the release zip there.
@@ -10,7 +10,7 @@ Version 1.2.0 · slug `tota-meter` · minimum Lua API 25.
    a package whose folder matches its slug, and the icons load from `tota-meter/`.
 2. Type `/lua reload`, then switch **TotA Meter** ON in the Add-on Manager.
 
-Open it with the **Menu** button on the HUD (or `/tota`). The window has four tabs: Meter, Build Tester, Export and Setup. The Meter and Build Tester metrics are always shown, with "-" until the first hit.
+Open it with the **Menu** button on the HUD (or `/tota`). The window has five tabs: Meter, Build Tester, Bosses, Export and Setup. The Meter and Build Tester metrics are always shown, with "-" until the first hit.
 
 ## Meter
 Cumulative until you press **Reset meter**: every fight adds up, and DPS is measured over combat time (the time between fights is not counted). DPS (and the last 5 seconds), peak DPS (best 5 seconds), total damage, combat time and number of fights, critical rate, casts per minute, pet share, missed attacks; per skill and pet attack: damage and share, highest hit, uses and uses per minute, critical, glancing and ultraslay rates, and **focus per cast** (estimate); damage by type, combos, Combat / Alt deck split, your attack speed and crit at the start, and any potion or food active.
@@ -56,6 +56,13 @@ The HUD's bottom line (as tall as the item's icon) shows the last item of note y
 - **blueprints, normal colour** (a name starting with *Blueprint*).
 
 Only loot counts (0.8.1): an item is logged when it reaches your bags **and** the chat says "You looted an item (…)" or "You harvested an item (…)" for it within 5 seconds. Items taken out of your bank, a chest or a crafting station have no such line and are left out. The game's tooltips have no colours, so the hover list is plain text.
+
+## Bosses
+The **Bosses** tab counts how many times each boss on its list died to you, your pet or your party, from the combat line and the chat's "… has been slain by …" line (counted once per kill). Counts are kept per character and are not cleared by **Reset meter**. If you killed some before installing TotA Meter, type the number in the boss's box or use **-** and **+**.
+
+| Boss | Zone |
+|---|---|
+| Torc'Dawl the Broken | Ravensmoor |
 
 ## Experience and gold
 The HUD's top line, under the title, shows **Adv XP** and **Prod XP**, each with its rate per hour, and the line under the loot shows the **Gold** you gained with its rate per hour. All of them count from the last **Reset meter** and are kept across reloads and relogs. The rates use the time the add-on ran (time offline doesn't count) and show after the first minute. Gold counts what came into your purse (loot, sales, trades, the bank); spending is not taken off. Switch each line on or off in the Setup tab.

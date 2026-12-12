@@ -452,9 +452,9 @@ local host = nil
 local tabs = {}
 local pages = {}
 local current = nil
-local P = { meter = {}, tester = {}, export = {}, hud = {} }   -- page elements
+local P = { meter = {}, tester = {}, bosses = {}, export = {}, hud = {} }   -- page elements
 
-local TABS = { { "meter", "Meter" }, { "tester", "Build Tester" }, { "export", "Export" }, { "hud", "Setup" } }
+local TABS = { { "meter", "Meter" }, { "tester", "Build Tester" }, { "bosses", "Bosses" }, { "export", "Export" }, { "hud", "Setup" } }
 
 -- Meter --------------------------------------------------------------------
 
@@ -1032,8 +1032,56 @@ local function buildHudPage()
   } }
 end
 
-local BUILDERS = { meter = buildMeter, tester = buildTester, export = buildExport, hud = buildHudPage }
-local REFRESH = { meter = refreshMeter, tester = refreshTester }
+-- Bosses -------------------------------------------------------------------
+-- Kill count per boss of M.BOSSES (owner, 2026-12-12). The count can be typed
+-- in, for kills made before the add-on was installed.
+
+local function buildBosses()
+  local e = P.bosses
+  e.rows = {}
+  local head = UI.Row{ style = { alignItems = "center", marginTop = 12, marginBottom = 4 }, children = {
+    label("Boss", "dim", { fontSize = 12, flexGrow = 1 }), label("Zone", "dim", { fontSize = 12, width = 150 }),
+    label("Kills", "dim", { fontSize = 12, width = 170 }) } }
+  local list = { head }
+  for _, b in ipairs(M.BOSSES) do
+    local row = { name = b.name, shown = M.BossKills(b.name) }
+    row.field = UI.TextField{ text = tostring(row.shown), maxLength = 6, style = { width = 70 },
+      onChange = function(el, v)
+        local digits = string.gsub(tostring(v or ""), "[^%d]", "")
+        if digits ~= v then el:SetText(digits) end
+        if digits == "" then return end
+        local n = M.SetBossKills(b.name, tonumber(digits))
+        if n then row.shown = n end
+      end }
+    local function step(d)
+      local n = M.SetBossKills(b.name, M.BossKills(b.name) + d)
+      if n then row.shown = n; row.field:SetText(tostring(n)) end
+    end
+    list[#list + 1] = UI.Row{ class = "inset", style = { alignItems = "center", padding = 8, marginTop = 4 }, children = {
+      label(b.name, "bright", { fontSize = 14, flexGrow = 1 }),
+      label(b.zone or "", "dim", { fontSize = 12, width = 150 }),
+      UI.Row{ style = { alignItems = "center", width = 170 }, children = {
+        row.field,
+        button("-", function() step(-1) end, { marginLeft = 6, width = 30 }),
+        button("+", function() step(1) end, { marginLeft = 4, width = 30 }) } } } }
+    e.rows[#e.rows + 1] = row
+  end
+  return UI.Column{ children = {
+    label("Boss kills", "title", { fontSize = 16 }),
+    label("A kill counts when a boss of this list dies to you, your pet or your party. Type a count (or use - and +) to add kills made before you installed TotA Meter. Reset meter does not change these.",
+      "dim", { fontSize = 12, whiteSpace = "wrap", marginTop = 4 }),
+    UI.Column{ children = list } } }
+end
+
+local function refreshBosses()
+  for _, row in ipairs(P.bosses.rows or {}) do
+    local n = M.BossKills(row.name)
+    if n ~= row.shown then row.shown = n; row.field:SetText(tostring(n)) end
+  end
+end
+
+local BUILDERS = { meter = buildMeter, tester = buildTester, bosses = buildBosses, export = buildExport, hud = buildHudPage }
+local REFRESH = { meter = refreshMeter, tester = refreshTester, bosses = refreshBosses }
 
 local function buildWindow()
   local bar = {}

@@ -283,6 +283,10 @@ local function onCombatEvents(events, dropped)
     else D.notMine = D.notMine + 1 end
     if type(e) == "table" and (e.fromYou == true or e.fromYourPet == true) then D.mine = D.mine + 1; D.lastMineAt = now end
     if t and Model.Add(t, e, ctx) == "over" then over = true end
+    -- a boss of the Bosses list died in a fight of yours, your pet's or your party's
+    if type(e) == "table" and e.kind == "death" then
+      if M.OnBossDeath(e.target, now) or M.OnBossDeath(e.source, now) then M.View.Tick(now) end
+    end
   end
   for _, s in ipairs({ M.fight, t }) do
     if s and s.start then
@@ -334,7 +338,19 @@ function ShroudOnItemsGained(items, dropped)
 end
 
 function ShroudOnConsoleInput(inputType, sourcePlayer, message)
-  if type(message) ~= "string" or not string.find(message, "(", 1, true) then return end
+  if type(message) ~= "string" then return end
+  -- "<boss> has been slain by <you>'s <skill>!" (backs up the combat line)
+  if string.find(message, " slain by ", 1, true) then
+    guard("boss kill", function()
+      local victim, killer = M.SlainLine(message)
+      local me = M.playerName
+      if victim and type(me) == "string" and me ~= "" and string.sub(killer or "", 1, #me) == me then
+        if M.OnBossDeath(victim, M.Now()) then M.View.Tick(M.Now()) end
+      end
+    end)
+    return
+  end
+  if not string.find(message, "(", 1, true) then return end
   guard("loot line", function()
     if M.OnLootLine(message, M.Now()) > 0 then M.View.Tick(M.Now()) end
   end)
