@@ -2,7 +2,7 @@
 
 DPS meter and Build Tester for **Shroud of the Avatar**, made for [Tools of the Avatar](https://tota.149600000.xyz). It counts only **your** damage and **your pet's**; other players and party members are ignored.
 
-Version 1.3.1 · slug `tota-meter` · minimum Lua API 25.
+Version 1.3.2 · slug `tota-meter` · minimum Lua API 25.
 
 ## Install
 1. Copy this `tota-meter` folder into your Lua folder (type `/lua path` in game to find it), or unzip the release zip there.
@@ -64,6 +64,10 @@ The **Bosses** tab counts how many times each boss on its list died to you, your
 |---|---|
 | Torc'Dawl the Broken | Ravensmoor |
 | Xavara, the Fire Pillar | Nightshade Pass |
+| Baern'Dawl the Lonely | Ruined Keep |
+| Paxillus Involutus | Ruined Keep |
+| Goruk Mansmasher | Ruined Keep |
+| T'eRKGL the Enforcer | Ruined Keep |
 
 ## Experience and gold
 The HUD's top line, under the title, shows **Adv XP** and **Prod XP**, each with its rate per hour, and the line under the loot shows the **Gold** you gained with its rate per hour. All of them count from the last **Reset meter** and are kept across reloads and relogs. The rates use the time the add-on ran (time offline doesn't count) and show after the first minute. Gold counts what came into your purse (loot, sales, trades, the bank); spending is not taken off. Switch each line on or off in the Setup tab.
