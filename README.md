@@ -19,7 +19,14 @@ Buff Monitoring adds a tab to the right of the TotA Meter HUD. It tracks your bl
 
 Install it like TotA Meter: download `tota-buffs-<version>.zip` from [Releases](../../releases), or this repository's `tota-buffs` folder, and unzip it so you have `<Lua folder>/tota-buffs/manifest.json`. Type `/lua reload` and switch **TotA Meter DLC - Buff Monitoring** ON in the Add-on Manager. Guide: [tota-buffs/README.md](tota-buffs/README.md).
 
+## Bosses count (DLC)
+
+Bosses count adds a skull tab after Buff Monitoring's on the right of the TotA Meter HUD. It lists the 82 bosses that give trophies or coffers, one thin line each, with how many times you killed them. Kills are counted from your combat chat and your dead target, and kept in step with the game's coffer counters and trophies. A setting adds - and + buttons to correct a count. It needs TotA Meter 1.4.3 or later.
+
+Install it the same way: download `tota-bosses-<version>.zip` from [Releases](../../releases), or this repository's `tota-bosses` folder, and unzip it so you have `<Lua folder>/tota-bosses/manifest.json`. Type `/lua reload` and switch **TotA Meter DLC - Bosses count** ON in the Add-on Manager. Guide: [tota-bosses/README.md](tota-bosses/README.md).
+
 ## Repository
 
 - `tota-meter/`: the add-on, exactly as it goes in the game's Lua folder.
 - `tota-buffs/`: the Buff Monitoring extension, the same way. Its skill rules are in `tota-buffs/rules.json`.
+- `tota-bosses/`: the Bosses count extension, the same way. Its boss list is in `tota-bosses/bosses.json`.

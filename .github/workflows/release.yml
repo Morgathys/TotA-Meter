@@ -8,7 +8,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: ['tota-meter/manifest.json', 'tota-buffs/manifest.json']
+    paths: ['tota-meter/manifest.json', 'tota-buffs/manifest.json', 'tota-bosses/manifest.json']
   workflow_dispatch:
 
 permissions:
@@ -89,5 +89,42 @@ jobs:
             echo "Requires TotA Meter 1.4.3 or later and the game's Lua API $(jq -r .min_api_version tota-buffs/manifest.json) or later."
           } > notes.md
           gh release create "buffs-v$v" "tota-buffs-$v.zip" --target "$GITHUB_SHA" --title "Buff Monitoring $v" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # Bosses count (tota-bosses/): the same, tagged bosses-v<version> (2026-12-14)
+  release-bosses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version
+        id: v
+        run: |
+          version=$(jq -r .version tota-bosses/manifest.json)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "Bad version: $version"; exit 1; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "bosses-v$version" >/dev/null 2>&1; then
+            echo "Release bosses-v$version already exists, nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Build the zip and publish
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          v=${{ steps.v.outputs.version }}
+          git archive --format=zip --prefix=tota-bosses/ -o "tota-bosses-$v.zip" HEAD:tota-bosses
+          unzip -l "tota-bosses-$v.zip" | grep -q 'tota-bosses/manifest.json'
+          {
+            jq -r .description tota-bosses/manifest.json
+            echo
+            echo "**Install:** download \`tota-bosses-$v.zip\` below and unzip it into your Lua folder (type \`/lua path\` in game to find it). You should have \`<Lua folder>/tota-bosses/manifest.json\`. Type \`/lua reload\` and switch **TotA Meter DLC - Bosses count** ON in the Add-on Manager."
+            echo
+            echo "Requires TotA Meter 1.4.3 or later and the game's Lua API $(jq -r .min_api_version tota-bosses/manifest.json) or later."
+          } > notes.md
+          gh release create "bosses-v$v" "tota-bosses-$v.zip" --target "$GITHUB_SHA" --title "Bosses count $v" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
