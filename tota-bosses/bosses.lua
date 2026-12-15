@@ -21,7 +21,7 @@
 local UI = Shroud.UI
 local K = {}
 
-K.VERSION = "1.3.0"
+K.VERSION = "1.3.1"
 K.SLUG = "tota-bosses"
 K.TAB_ID = "bosses"
 K.AFTER_TAB = "buffs"   -- our tab sits after Buff Monitoring's (owner, 2026-12-14)
@@ -380,6 +380,10 @@ local function syncGame(report)
       local old = S.game[name]
       local p = S.pending[name] or {}
       if old ~= nil and e.kills > old then
+        -- the journal went up by more kills than the add-on saw: a kill it missed (the
+        -- killing blow's line was not passed on). Start the respawn timer now, the
+        -- closest time known (the journal only refreshes when it is opened).
+        if e.kills - old > #p then S.last[name] = now end
         for _ = 1, e.kills - old do table.remove(p, 1) end   -- the journal caught up with these
       end
       for i = #p, 1, -1 do if now - p[i] > K.PENDING_MAX then table.remove(p, i) end end
