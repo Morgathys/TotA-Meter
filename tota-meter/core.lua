@@ -5,7 +5,7 @@
 TotaMeter = TotaMeter or {}
 local M = TotaMeter
 
-M.VERSION = "1.5.0"
+M.VERSION = "1.6.0"
 
 -- Slash commands (owner, 2026-10-30: /tota instead of /totameter), listed in
 -- the Setup tab and in the game's /help.
@@ -54,6 +54,66 @@ function M.MetricIcon(name)
   if not tex or not i then return nil end
   local w = 1 / #M.SHEET
   return { tex = tex, uv = { (i - 1) * w, 0, w, 1 }, key = "m:" .. name }
+end
+
+-- Game date and time icons (1.6.0, owner 2026-12-15): time.png, 17 frames of
+-- 64 px side by side, in this order.
+M.TIME_SHEET_FILE = M.SLUG .. "/time.png"
+M.TIME_SHEET = { "spring", "summer", "autumn", "winter",
+  "moon_new", "moon_waxing_crescent", "moon_first_quarter", "moon_waxing_gibbous",
+  "moon_full", "moon_waning_gibbous", "moon_third_quarter", "moon_waning_crescent",
+  "day", "night", "dawn", "dusk", "clock" }
+local timeIndex = {}
+for i, n in ipairs(M.TIME_SHEET) do timeIndex[n] = i end
+local timeTexture = nil
+function M.TimeIcon(name)
+  if timeTexture == nil then
+    local ok, tex = pcall(ShroudLoadTexture, M.TIME_SHEET_FILE)
+    timeTexture = (ok and type(tex) == "number") and tex or -1
+  end
+  local i = timeIndex[name]
+  if timeTexture < 0 or not i then return nil end
+  local w = 1 / #M.TIME_SHEET
+  return { tex = timeTexture, uv = { (i - 1) * w, 0, w, 1 }, key = "t:" .. name }
+end
+
+local MOON = {
+  New = { "moon_new", "New" }, WaxingCrescent = { "moon_waxing_crescent", "Wax. cres." },
+  FirstQuarter = { "moon_first_quarter", "1st qtr" }, WaxingGibbous = { "moon_waxing_gibbous", "Wax. gib." },
+  Full = { "moon_full", "Full" }, WaningGibbous = { "moon_waning_gibbous", "Wan. gib." },
+  ThirdQuarter = { "moon_third_quarter", "3rd qtr" }, WaningCrescent = { "moon_waning_crescent", "Wan. cres." },
+}
+local function cap(s) return (string.gsub(s, "^%l", string.upper)) end
+
+-- The game's date and time for the HUD's top line, or nil while the game
+-- clock is not ready (ShroudGetGameTime gives zeros and empty strings then).
+-- Each part: { icon = <TIME_SHEET name>, text = short text, tip = full text }.
+function M.GameTimeInfo()
+  if type(ShroudGetGameTime) ~= "function" then return nil end
+  local ok, t = pcall(ShroudGetGameTime)
+  if not ok or type(t) ~= "table" or type(t.Hour) ~= "number" or (t.Year or 0) == 0 then return nil end
+  local out = {}
+  local season = string.lower(tostring(t.Season or ""))
+  local sIcon = string.find(season, "spring") and "spring" or string.find(season, "summer") and "summer"
+    or (string.find(season, "autumn") or string.find(season, "fall")) and "autumn" or string.find(season, "winter") and "winter" or nil
+  out.season = { icon = sIcon, text = season ~= "" and cap(season) or "-", tip = "Season: " .. (season ~= "" and cap(season) or "unknown") }
+  local m = MOON[tostring(t.MoonPhaseKey or "")]
+  local moonName = (type(t.MoonPhase) == "string" and t.MoonPhase ~= "") and t.MoonPhase or (m and m[2]) or "-"
+  out.moon = { icon = m and m[1] or nil, text = m and m[2] or moonName, tip = "Moon: " .. moonName }
+  local period = string.lower(tostring(t.PeriodOfDay or ""))
+  local h = t.Hour % 24
+  local pIcon
+  if string.find(period, "dawn") or string.find(period, "sunrise") then pIcon = "dawn"
+  elseif string.find(period, "dusk") or string.find(period, "sunset") or string.find(period, "evening") then pIcon = "dusk"
+  elseif string.find(period, "night") or string.find(period, "midnight") then pIcon = "night"
+  elseif period ~= "" then pIcon = "day"
+  else pIcon = (h >= 6 and h < 20) and "day" or "night" end
+  local dayNight = (pIcon == "night") and "Night" or "Day"
+  out.period = { icon = pIcon, text = period ~= "" and cap(period) or dayNight, tip = dayNight .. (period ~= "" and (" (" .. cap(period) .. ")") or "") }
+  local hh, mm = math.floor(h), math.floor((h % 1) * 60)
+  out.clock = { icon = "clock", text = string.format("%02d:%02d", hh, mm),
+    tip = string.format("Game time %02d:%02d, day %d of month %d, year %d", hh, mm, t.Day or 0, t.Month or 0, t.Year or 0) }
+  return out
 end
 
 -- A skill's own game icon (ShroudGetSkills().icon, else ShroudGetSkillIcon by
@@ -145,8 +205,9 @@ end
 
 -- What the HUD shows (owner, 2026-10-28): each line can be switched on or off.
 M.HUD_ITEMS = {
-  { key = "advXp", label = "Adventurer XP and XP/hour since reset (top line)" },
-  { key = "prodXp", label = "Producer XP and XP/hour since reset (top line)" },
+  { key = "clock", label = "Game season, moon, day or night and time (top line)" },
+  { key = "advXp", label = "Adventurer XP and XP/hour since reset" },
+  { key = "prodXp", label = "Producer XP and XP/hour since reset" },
   { key = "dps", label = "DPS" },
   { key = "peak", label = "Peak DPS (best 5 s)" },
   { key = "total", label = "Total damage" },
@@ -155,9 +216,9 @@ M.HUD_ITEMS = {
   { key = "max", label = "Skill max hit" },
   { key = "perMinute", label = "Skill uses per minute" },
   { key = "loot", label = "Last artifact / crown / blueprint" },
-  { key = "gold", label = "Gold gained and gold/hour since reset (bottom line)" },
+  { key = "gold", label = "Gold gained and gold/hour since reset" },
 }
-M.HUD_DEFAULT = { dps = true, peak = true, total = true, crit = true, share = true, max = false, perMinute = false, advXp = true, prodXp = true, loot = true, gold = true }
+M.HUD_DEFAULT = { dps = true, peak = true, total = true, crit = true, share = true, max = false, perMinute = false, advXp = true, prodXp = true, loot = true, gold = true, clock = true }
 M.HUD_SKILL_CHOICES = { "3", "5", "8" }
 
 M.settings = { hud = true, hudShow = {}, hudSkills = 5, combatDeck = nil, altDeck = nil, includeSkills = true }

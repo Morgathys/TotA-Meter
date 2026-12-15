@@ -2,7 +2,7 @@
 
 DPS meter for **Shroud of the Avatar**, made for [Tools of the Avatar](https://tota.149600000.xyz). It counts only **your** damage and **your pet's**; other players and party members are ignored.
 
-Version 1.5.0 · slug `tota-meter` · minimum Lua API 25.
+Version 1.6.0 · slug `tota-meter` · minimum Lua API 25.
 
 ## Install
 1. Copy this `tota-meter` folder into your Lua folder (type `/lua path` in game to find it), or unzip the release zip there.
@@ -13,6 +13,15 @@ Version 1.5.0 · slug `tota-meter` · minimum Lua API 25.
 Open it with the **Menu** button on the HUD (or `/tota`). The window has three tabs: Meter, Export and Setup. The Meter's metrics are always shown, with "-" until the first hit.
 
 The **Build Tester** (5-minute runs, KPIs and the Build Tester code for the site) and the **Bosses** count are separate DLCs since 1.5.0. Runs saved by older versions stay in TotA Meter's saved data for the Build Tester DLC to take over.
+
+## HUD
+From top to bottom, with a thin line between the sections (1.6.0):
+1. **The game's date and time**: season, moon phase, day or night, and the time of day, each with its icon. They follow the game clock (hover one for its full name).
+2. **Adv. XP** and **Prod. XP** gained since the last reset, each with its **XP/H**.
+3. **Combat**: DPS, peak, total, critical, then your top skills.
+4. **Gold** gained since the last reset with its **Gold/H**, and right under it the last item of note you looted.
+
+Every line can be switched on or off in the Setup tab.
 
 ## Meter
 Cumulative until you press **Reset meter**: every fight adds up, and DPS is measured over combat time (the time between fights is not counted). DPS (and the last 5 seconds), peak DPS (best 5 seconds), total damage, combat time and number of fights, critical rate, casts per minute, pet share, missed attacks; per skill and pet attack: damage and share, highest hit, uses and uses per minute, critical, glancing and ultraslay rates, and **focus per cast** (estimate); damage by type, combos, Combat / Alt deck split, your attack speed and crit at the start, and any potion or food active.
@@ -34,7 +43,7 @@ The Decks code needs the game's Lua API 56 or later. **Save tota_export.json** s
 Choose its lines (DPS, peak DPS, total damage, critical rate, skill damage share, skill max hit, skill uses per minute) and how many skills it lists. Move it by the grip at its top-left corner (shown while Lock Status Movement is off in the Interface options) or with the buttons on this tab.
 
 ## Loot
-The HUD's bottom line (as tall as the item's icon) shows the last item of note you looted ("No artifact yet" until one drops), in its colour; hover it for the last 20. The list is kept per character across reloads and relogs until **Reset meter** clears it. Items of note:
+The HUD's last line (as tall as the item's icon) shows the last item of note you looted ("No artifact yet" until one drops), in its colour; hover it for the last 20. The list is kept per character across reloads and relogs until **Reset meter** clears it. Items of note:
 - **artifacts, orange**: a name with *common*, *uncommon*, *rare*, *legendary* or *epic* anywhere in it, or containing: Short Glowing Blue Cylinder, Short Glowing Cylinder, Ring of Luck, Cowbell of Reaping, Embry's Harp, Fleet Flute, Flute of Defiance, Glowing Belt Buckle, Harp of Invigoration, Lute of Discordant Notes, Lute of Inspiration;
 - **other items, normal colour**: Supply Bundle, Book of Learning, Strip of Thick Troll Skin, Mossy Green Handle, Savage Handle, Torc'Dawl's, Lich Skull, Troll Rib Cage, Troll Pelvic Bones, Unicorn Blood, Unicorn Hair, Shadow Essence;
 - **Crown of the Obsidians, yellow**;
@@ -43,7 +52,7 @@ The HUD's bottom line (as tall as the item's icon) shows the last item of note y
 Only loot counts (0.8.1): an item is logged when it reaches your bags **and** the chat says "You looted an item (…)" or "You harvested an item (…)" for it within 5 seconds. Items taken out of your bank, a chest or a crafting station have no such line and are left out. The game's tooltips have no colours, so the hover list is plain text.
 
 ## Experience and gold
-The HUD's top line, under the title, shows **Adv XP** and **Prod XP**, each with its rate per hour, and the line under the loot shows the **Gold** you gained with its rate per hour. All of them count from the last **Reset meter** and are kept across reloads and relogs. The rates use the time the add-on ran (time offline doesn't count) and show after the first minute. Gold counts what came into your purse (loot, sales, trades, the bank); spending is not taken off. Switch each line on or off in the Setup tab.
+The HUD shows **Adv. XP** and **Prod. XP**, each with its rate per hour (XP/H), and above the loot the **Gold** you gained with its rate per hour (Gold/H). All of them count from the last **Reset meter** and are kept across reloads and relogs. The rates use the time the add-on ran (time offline doesn't count) and show after the first minute. Gold counts what came into your purse (loot, sales, trades, the bank); spending is not taken off. Switch each line on or off in the Setup tab.
 
 ## Extensions (DLC)
 From 1.4.0 another add-on can add a tab on the right of the HUD. Hover the tab and its panel opens beside the HUD; it closes when the pointer leaves the tab and the panel. Click the tab to keep the panel open, click again to let it close. The tab's border turns orange or flashes red when the extension wants your attention. Without an extension installed, the HUD looks as before.
