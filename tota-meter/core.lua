@@ -5,7 +5,7 @@
 TotaMeter = TotaMeter or {}
 local M = TotaMeter
 
-M.VERSION = "1.4.3"
+M.VERSION = "1.4.4"
 
 -- Slash commands (owner, 2026-10-30: /tota instead of /totameter), listed in
 -- the Setup tab and in the game's /help.
@@ -207,7 +207,6 @@ function M.LoadSettings()
   M.tests = type(h) == "table" and h or {}
   M.LoadLoot()
   M.LoadXp()
-  M.LoadBosses()
 end
 
 function M.SaveSettings()
@@ -475,84 +474,6 @@ end
 function M.ResetXp()
   M.xp = { adventurer = 0, producer = 0, gold = 0, seconds = 0 }
   saveSession(M.Now())
-end
-
--- ---------------------------------------------------------------------------
--- Boss kills (owner, 2026-12-12): how many times each boss of this list died
--- to you, your pet or your party. Kept per character until changed by hand
--- in the Bosses tab (for kills made before installing the add-on); Reset
--- meter does not touch them.
--- ---------------------------------------------------------------------------
-
-M.BOSSES = {
-  { name = "Torc'Dawl the Broken", zone = "Ravensmoor" },
-  { name = "Xavara, the Fire Pillar", zone = "Nightshade Pass" },
-  { name = "Baern'Dawl the Lonely", zone = "Ruined Keep" },
-  { name = "Paxillus Involutus", zone = "Ruined Keep" },
-  { name = "Goruk Mansmasher", zone = "Ruined Keep" },
-  { name = "T'eRKGL the Enforcer", zone = "Ruined Keep" },
-}
-M.BOSS_REPEAT = 30   -- seconds: the same boss dying again within this counts once
-M.BOSS_MAX = 999999
-M.bosses = {}        -- boss name -> kills
-local bossLastAt = {}
-
-local function bossByKey(name)
-  if type(name) ~= "string" or name == "" then return nil end
-  local key = M.LootKey((string.gsub(name, "^%s+", "")))
-  key = string.gsub(key, "%s+$", "")
-  for _, b in ipairs(M.BOSSES) do
-    if M.LootKey(b.name) == key then return b end
-  end
-  return nil
-end
-M.BossByName = bossByKey
-
-function M.LoadBosses()
-  local saved = ShroudGetSavedVar("bossKills", "character")
-  M.bosses = {}
-  for _, b in ipairs(M.BOSSES) do
-    local n = type(saved) == "table" and saved[b.name] or nil
-    M.bosses[b.name] = (type(n) == "number" and n >= 0 and n <= M.BOSS_MAX) and math.floor(n) or 0
-  end
-end
-
-local function saveBosses() ShroudSetSavedVar("bossKills", M.bosses, "character") end
-
-function M.BossKills(name) return M.bosses[name] or 0 end
-
--- Sets a boss's count by hand; returns the count kept, or nil.
-function M.SetBossKills(name, n)
-  if not bossByKey(name) then return nil end
-  n = tonumber(n)
-  if not n or n ~= n then return nil end
-  n = math.max(0, math.min(M.BOSS_MAX, math.floor(n)))
-  M.bosses[name] = n
-  saveBosses()
-  return n
-end
-
--- A creature died (combat line of kind "death", or the chat's "slain" line).
--- Returns the boss when it counted.
-function M.OnBossDeath(name, now)
-  local b = bossByKey(name)
-  if not b then return nil end
-  local last = bossLastAt[b.name]
-  if last and now >= last and now - last < M.BOSS_REPEAT then return nil end
-  bossLastAt[b.name] = now
-  M.bosses[b.name] = math.min(M.BOSS_MAX, (M.bosses[b.name] or 0) + 1)
-  saveBosses()
-  return b
-end
-
--- "Torc'Dawl the Broken has been slain by Seth Aeva's Ring of Fire!" ->
--- "Torc'Dawl the Broken", "Seth Aeva's Ring of Fire!"
-function M.SlainLine(message)
-  if type(message) ~= "string" or not string.find(message, " slain by ", 1, true) then return nil end
-  local text = string.gsub(message, "<[^>]->", "")
-  local victim, killer = string.match(text, "^%s*(.-) has been slain by (.+)$")
-  if not victim or victim == "" then return nil end
-  return victim, killer
 end
 
 -- The game's tooltip text: the last LOOT_TOOLTIP items, newest first (tooltips stop at 512 characters).
