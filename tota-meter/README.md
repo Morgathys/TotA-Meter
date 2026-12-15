@@ -2,7 +2,7 @@
 
 DPS meter for **Shroud of the Avatar**, made for [Tools of the Avatar](https://tota.149600000.xyz). It counts only **your** damage and **your pet's**; other players and party members are ignored.
 
-Version 1.6.1 · slug `tota-meter` · minimum Lua API 25.
+Version 1.6.2 · slug `tota-meter` · minimum Lua API 25.
 
 ## Install
 1. Copy this `tota-meter` folder into your Lua folder (type `/lua path` in game to find it), or unzip the release zip there.

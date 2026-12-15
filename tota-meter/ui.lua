@@ -762,6 +762,18 @@ local function refreshHud(now)
   end
 end
 
+-- For /tota debug (1.6.2): what the HUD shows and how big the game laid it out.
+function View.HudDebug()
+  if not hud or not H.panel then return "HUD not built" end
+  local function vis(el) local ok, v = pcall(el.IsVisible, el) return ok and tostring(v) or "?" end
+  local function size(el) local ok, w, h = pcall(el.GetSize, el) return ok and string.format("%sx%s", tostring(w and math.floor(w)), tostring(h and math.floor(h))) or "?" end
+  local show = M.settings.hudShow
+  return string.format("HUD: frame %s (asked %sx%s, min %s) · panel %s · gold on %s shown %s %s · loot on %s shown %s %s · line %s · date on %s %s",
+    size(hud), tostring(T.curW), tostring(T.curH), tostring(H.minH), size(H.panel),
+    tostring(show.gold), vis(H.gold.row), size(H.gold.row), tostring(show.loot), vis(H.loot.section), size(H.loot.section),
+    vis(H.sepLoot), tostring(show.clock), size(H.time.row))
+end
+
 function View.SetHudShown(on)
   M.settings.hud = on == true
   M.SaveSettings()
