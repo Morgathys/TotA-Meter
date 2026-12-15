@@ -21,7 +21,7 @@
 local UI = Shroud.UI
 local K = {}
 
-K.VERSION = "1.3.1"
+K.VERSION = "1.3.2"
 K.SLUG = "tota-bosses"
 K.TAB_ID = "bosses"
 K.AFTER_TAB = "buffs"   -- our tab sits after Buff Monitoring's (owner, 2026-12-14)
@@ -222,7 +222,16 @@ end
 -- Counting kills
 -- ---------------------------------------------------------------------------
 
-local seen = {}      -- "k<targetKey>" (combat line) or "t<targetId>" (target): this corpse was counted
+local seen = {}      -- "k<targetKey>" (combat line) or "t<targetId>" (target) -> ShroudTime it was counted
+-- A respawned boss can come back under the same key or id while you stay in the scene
+-- (1.3.1 missed Paxillus Involutus's second kill that way), so a key only blocks
+-- for as long as one corpse lasts.
+K.SEEN_LINE = 60     -- s: one kill's death line repeated
+K.SEEN_TARGET = 300  -- s: one corpse kept as target
+local function wasSeen(id, now, span)
+  local t = id and seen[id]
+  return t ~= nil and now - t < span
+end
 local recent = {}    -- boss name -> { at, how }: the last kill counted, to count one kill once
 local hitAt = {}     -- boss name -> when you (or your pet) last hit it
 
@@ -248,18 +257,19 @@ local function onCombatEvents(events)
       if e.kind == "death" then
         local boss = bossNamed(e.target)
         if logging then
-          ShroudConsoleLog(string.format("[Bosses count] death line: \"%s\" -> \"%s\" (key %s)%s", tostring(e.source), tostring(e.target),
-            tostring(e.targetKey), boss and (" = boss " .. boss.name) or " (not a boss)"))
+          ShroudConsoleLog(string.format("[Bosses count] death line: \"%s\" -> \"%s\" (key %s%s)%s", tostring(e.source), tostring(e.target),
+            tostring(e.targetKey), e.fromYou and ", yours" or (e.fromYourPet and ", your pet's" or (e.party and ", party" or "")),
+            boss and (" = boss " .. boss.name) or " (not a boss)"))
         end
         if boss and S.opts.auto then
           local id = (type(e.targetKey) == "number" and e.targetKey ~= 0) and ("k" .. e.targetKey) or nil
           local r = recent[boss.name]
-          if id and seen[id] then
+          if wasSeen(id, now, K.SEEN_LINE) then
             -- counted already
           elseif r and now - r.at < K.SAME_KILL and (r.how == "target" or id == nil) then
-            if id then seen[id] = true end   -- the dead target was this one
+            if id then seen[id] = now end   -- the dead target was this one
           else
-            if id then seen[id] = true end
+            if id then seen[id] = now end
             addKill(boss, "chat")
           end
         end
@@ -285,8 +295,8 @@ local function checkTarget(now)
   if not boss then return end
   local okI, tid = pcall(ShroudGetTargetId)
   local id = "t" .. tostring(okI and tid or name)
-  if seen[id] then return end
-  seen[id] = true
+  if wasSeen(id, now, K.SEEN_TARGET) then return end
+  seen[id] = now
   local hit = hitAt[boss.name]
   if not hit or now - hit > K.HIT_MEMORY then return end
   local r = recent[boss.name]

@@ -2,7 +2,7 @@
   "manifest_version": 1,
   "slug": "tota-bosses",
   "name": "TotA Meter DLC - Bosses count",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "files": [
     "bosses.lua"
   ],
