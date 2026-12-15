@@ -127,7 +127,6 @@ function Export.Build(combat, alt, includeSkills)
       totalAdventurer = ShroudGetTotalAdventurerExperience(), totalProducer = ShroudGetTotalProducerExperience(),
     }
   end
-  out.tests = (#(M.tests or {}) > 0) and M.tests or M.Json.ARRAY
   return out
 end
 

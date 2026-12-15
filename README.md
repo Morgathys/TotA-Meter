@@ -1,6 +1,6 @@
 # TotA Meter
 
-TotA Meter is a DPS meter, with a small HUD that also tracks the XP you gain and the loot you find. Its Build Tester scores your build over a 5-minute run, from burst damage to focus consumption. Export codes bring your decks, skill XP and test results to the [Tools of the Avatar](https://tota.149600000.xyz) website.
+TotA Meter is a DPS meter, with a small HUD that also tracks the XP you gain and the loot you find. Export codes bring your decks and skill XP to the [Tools of the Avatar](https://tota.149600000.xyz) website. The Build Tester and the Bosses count are separate DLCs.
 
 An add-on for **Shroud of the Avatar** (game Lua API 25 or later; deck codes need API 56).
 

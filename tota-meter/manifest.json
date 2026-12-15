@@ -2,14 +2,13 @@
   "manifest_version": 1,
   "slug": "tota-meter",
   "name": "TotA Meter",
-  "version": "1.4.4",
+  "version": "1.5.0",
   "files": [
     "core.lua",
     "combos.lua",
     "skilltable.lua",
     "json.lua",
     "model.lua",
-    "kpi.lua",
     "codes.lua",
     "export.lua",
     "ui.lua",
@@ -17,6 +16,6 @@
   ],
   "icon": "icon.png",
   "min_api_version": 25,
-  "description": "TotA Meter is a DPS meter, with a small HUD that also tracks the XP you gain and the loot you find. Its Build Tester scores your build over a 5-minute run, from burst damage to focus consumption. Export codes bring your decks, skill XP and test results to Tools of the Avatar website.",
+  "description": "TotA Meter is a DPS meter, with a small HUD that also tracks the XP you gain and the loot you find. Export codes bring your decks and skill XP to Tools of the Avatar website.",
   "author": "Tools of the Avatar"
 }

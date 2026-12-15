@@ -1,4 +1,4 @@
--- TotA Meter: the HUD and the main window (tabs: Meter, Build Tester, Export, HUD).
+-- TotA Meter: the HUD and the main window (tabs: Meter, Export, Setup).
 -- Pages are built the first time they are opened (the game limits how many
 -- elements can be created at once); refreshes only change texts.
 
@@ -192,25 +192,13 @@ local HUD_SKILL_POOL = 8
 local HUD_STATS = { { "dps", "DPS", "dps" }, { "peak", "Peak", "peak" }, { "total", "Total", "total" }, { "crit", "Critical", "crit" } }
 local HUD_COLS = { { "share", "Share" }, { "max", "Max" }, { "perMinute", "/min" } }
 
--- The session the HUD shows: a Build Tester run in progress, else the fight.
+-- The session the HUD shows: the meter's fight (the Build Tester is a DLC since 1.5.0).
 local function hudSession()
-  local t = M.tester
-  if t and not t.ended then return t, "tester" end
   if M.fight and M.fight.start then return M.fight, "fight" end
-  if t then return t, "tester" end
   return nil, "none"
 end
 
-local function testerStatus(t, now)
-  if not t.start then return "waiting for your first hit" end
-  local elapsed = Model.Duration(t, now)
-  if t.ended then return (t.stopped and "stopped at " or "done, ") .. M.Clock(elapsed) end
-  local nextAt = t.checkpoints[t.nextCheckpoint]
-  return M.Clock(elapsed) .. (nextAt and (" (next snapshot " .. M.Clock(nextAt) .. ")") or "")
-end
-
 local function hudTitle(s, kind, now)
-  if kind == "tester" then return "Build Tester " .. testerStatus(s, now) end
   if kind == "fight" then return (Model.InCombat(s) and "In combat " or "Meter ") .. M.Clock(Model.Duration(s, now)) end
   return "TotA Meter " .. M.VERSION
 end
@@ -672,7 +660,7 @@ local function refreshHud(now)
     local v = "-"
     if started then
       if st.key == "dps" then
-        local live = (kind == "tester" and not s.ended) or (kind == "fight" and Model.InCombat(s))
+        local live = kind == "fight" and Model.InCombat(s)
         local recent = live and Model.Recent(s, now) or nil
         v = M.Num(Model.Dps(s, now)) .. (recent and ("  (now " .. M.Num(recent) .. ")") or "")
       elseif st.key == "peak" then v = M.Num(Model.Peak(s, now))
@@ -753,9 +741,9 @@ local host = nil
 local tabs = {}
 local pages = {}
 local current = nil
-local P = { meter = {}, tester = {}, export = {}, hud = {} }   -- page elements
+local P = { meter = {}, export = {}, hud = {} }   -- page elements
 
-local TABS = { { "meter", "Meter" }, { "tester", "Build Tester" }, { "export", "Export" }, { "hud", "Setup" } }
+local TABS = { { "meter", "Meter" }, { "export", "Export" }, { "hud", "Setup" } }
 
 -- Meter --------------------------------------------------------------------
 
@@ -824,212 +812,6 @@ local function refreshMeter(now)
   e.more:SetVisible(#sum.skills > #e.rows)
   local d = detailTexts(sum, s)
   for i, l in ipairs(e.details) do l:SetText(d[i]) end
-end
-
--- Build Tester -----------------------------------------------------------------
-
-local CHECK_LABELS = { "1 min", "3 min", "5 min" }
-
--- KPI table (0.7.0): one row per KPI of kpi.lua, one column per span. The
--- ~300 elements are created a few rows per refresh, since the game refuses
--- elements created faster than ~200 a second.
-local KPI_COLS = { { "0-1", "w1" }, { "1-3", "w2" }, { "3-5", "w3" }, { "@1", "c1" }, { "@3", "c3" }, { "@5", "c5" } }
-local KPI_NAME_W, KPI_CELL_W = 170, 92
-local SKILL_SPAN_COLS = { { "Skill / attack", 150, "left" }, { "Damage", 74 }, { "Share", 48 }, { "Avg hit", 60 }, { "Avg crit", 62 },
-  { "Crit power", 70 }, { "Crit rate", 60 }, { "Uses", 42 }, { "Focus/cast", 70 }, { "Dmg/focus", 70 } }
-local KPI_ROWS_PER_REFRESH = 7
-local spanPick = nil   -- the span shown in the skills table (nil = the latest)
-
-function View.SelectSnapshot(i) spanPick = nil end
-
-local function kpiRowsList()
-  local list = {}
-  for _, g in ipairs(M.Kpi.GROUPS) do
-    list[#list + 1] = { heading = g[1] }
-    for _, k in ipairs(g[2]) do list[#list + 1] = { id = k[1], name = k[2], tip = k[3], cell = k[4] } end
-  end
-  return list
-end
-
-local function kpiHeader(e)
-  local cells = { label("", "dim", { width = ICON_SIZE, marginRight = 6 }), label("KPI", "dim", { width = KPI_NAME_W, fontSize = 12 }) }
-  e.kpiHead = {}
-  for i, c in ipairs(KPI_COLS) do
-    e.kpiHead[i] = label(c[1], "dim", { width = KPI_CELL_W, textAlign = "right", fontSize = 12, whiteSpace = "nowrap", marginRight = 4 })
-    cells[#cells + 1] = e.kpiHead[i]
-  end
-  return UI.Row{ style = { paddingTop = 3, paddingBottom = 3, paddingLeft = 6, alignItems = "center" }, children = cells }
-end
-
--- Adds the next KPI rows (up to KPI_ROWS_PER_REFRESH) to the table.
-local function growKpiRows(e)
-  local made = 0
-  while e.kpiNext <= #e.kpiList and made < KPI_ROWS_PER_REFRESH do
-    local item = e.kpiList[e.kpiNext]
-    if item.heading then
-      e.kpiBox:Add(label(item.heading, "title", { fontSize = 13, marginTop = 8, marginBottom = 2, paddingLeft = 6 }))
-    else
-      local cells = {}
-      local icon = M.KpiIcon(item.id)
-      cells[#cells + 1] = icon and iconImage(icon, ICON_SIZE) or label("", "dim", { width = ICON_SIZE, marginRight = 6 })
-      cells[#cells + 1] = label(item.name, "text", { width = KPI_NAME_W, fontSize = 13, whiteSpace = "nowrap" })
-      item.values = {}
-      for i = 1, #KPI_COLS do
-        item.values[i] = label("", "bright", { width = KPI_CELL_W, textAlign = "right", fontSize = 13, whiteSpace = "nowrap", marginRight = 4 })
-        cells[#cells + 1] = item.values[i]
-      end
-      e.kpiStripe = not e.kpiStripe
-      e.kpiBox:Add(UI.Row{ tooltip = item.name .. ": " .. item.tip, style = { paddingTop = 2, paddingBottom = 2, paddingLeft = 6,
-        alignItems = "center", backgroundColor = e.kpiStripe and STRIPE or CLEAR }, children = cells })
-    end
-    e.kpiNext = e.kpiNext + 1
-    made = made + 1
-  end
-end
-
-local function buildTester()
-  local e = P.tester
-  e.status = label("", "title", { fontSize = 16, flexGrow = 1 })
-  e.start = button("Start", function() M.TesterStart() end)
-  e.reset = button("Reset", function() M.TesterReset() end, { marginLeft = 6 })
-  local top = UI.Row{ style = { alignItems = "center" }, children = { e.status, e.start, e.reset } }
-  e.bar = UI.Bar{ value = 0, color = GOLD, style = { height = 6, marginTop = 8 } }
-  local marks = UI.Row{ style = { justifyContent = "space-between", marginTop = 2 }, children = {
-    label("0:00", "dim", { fontSize = 11 }), label("1:00", "dim", { fontSize = 11 }), label("3:00", "dim", { fontSize = 11 }),
-    label("5:00", "dim", { fontSize = 11 }) } }
-  e.kpiList = kpiRowsList()
-  e.kpiNext = 1
-  e.kpiBox = UI.Column{ class = "inset", style = { paddingTop = 4, paddingBottom = 6 }, children = { kpiHeader(e) } }
-  e.pick = {}
-  local pickRow = { label("Skills for", "dim", { marginRight = 8 }) }
-  for i, c in ipairs(KPI_COLS) do
-    e.pick[i] = button(c[1], function() spanPick = c[2]; View.Refresh(M.Now()) end,
-      { borderWidth = 1, borderColor = CLEAR, marginRight = 4, paddingLeft = 8, paddingRight = 8 })
-    pickRow[#pickRow + 1] = e.pick[i]
-  end
-  local tbl, rows = grid(SKILL_SPAN_COLS, 12, true)
-  e.rows = rows
-  e.unused = label("", "dim", { whiteSpace = "wrap", marginTop = 4, fontSize = 12 })
-  local det, values = kvBlock(DETAIL_KEYS)
-  e.details = values
-  e.history = {}
-  local hist = {}
-  for i = 1, 5 do e.history[i] = label("", "text", { whiteSpace = "nowrap", marginTop = 2 }); hist[i] = e.history[i] end
-  e.noHistory = label("No finished run yet.", "dim")
-  e.body = UI.Column{ children = {
-    heading("Performance"),
-    label("0-1, 1-3, 3-5: each window on its own.  @1, @3, @5: from your first hit to that minute.  Hover a KPI for what it means.",
-      "dim", { whiteSpace = "wrap", fontSize = 12, marginBottom = 4 }),
-    e.kpiBox,
-    UI.Row{ style = { alignItems = "center", marginTop = 14, flexWrap = "wrap" }, children = pickRow }, tbl, e.unused,
-    heading("Details"), det } }
-  return UI.Column{ children = { top,
-    label("Press Start, then hit the Training Dummy. The run starts with your first hit and lasts 5:00: the clock never pauses. Reset cancels a run.",
-      "dim", { whiteSpace = "wrap", marginTop = 4, fontSize = 12 }),
-    e.bar, marks, e.body, heading("Previous runs"), e.noHistory, UI.Column{ children = hist } } }
-end
-
-local function skillSpanCells(k, total)
-  local function n(v) return v and M.Num(v) or "-" end
-  return { (k.owner == "Pet" and "Pet: " or "") .. k.name, M.Num(k.damage), M.Pct(k.damage, total), n(k.avgHit), n(k.avgCrit),
-    k.critPower and ("x" .. M.Dec(k.critPower)) or "-", k.critRate and (M.Num(k.critRate * 100) .. "%") or "-", M.Num(k.uses),
-    k.focusPerCast and M.Dec(k.focusPerCast) or "-", k.damagePerFocus and M.Dec(k.damagePerFocus) or "-" }
-end
-
-local refreshTesterHistory
-local function refreshTester(now)
-  local e = P.tester
-  local t = M.tester
-  local running = t ~= nil and not t.ended
-  e.status:SetText(t and ("Build Tester: " .. testerStatus(t, now)) or "Build Tester")
-  e.start:SetEnabled(not running)
-  e.reset:SetEnabled(t ~= nil)
-  e.bar:SetValue((t and t.start) and math.min(1, Model.Duration(t, now) / t.testLength) or 0)
-  local started = t ~= nil and t.start ~= nil
-  -- The KPI table and the rest are always shown (owner, 2026-11-01): "-"
-  -- until the run's first hit.
-  e.body:SetVisible(true)
-  growKpiRows(e)
-  if not started then
-    for i, c in ipairs(KPI_COLS) do e.kpiHead[i]:SetText(c[1]) end
-    for _, item in ipairs(e.kpiList) do
-      if item.values then for i = 1, #KPI_COLS do item.values[i]:SetText("-") end end
-    end
-    for i, b in ipairs(e.pick) do
-      b:SetEnabled(false)
-      b:SetStyle({ borderColor = (KPI_COLS[i][2] == "c5") and GOLD or CLEAR })
-    end
-    fillGrid(e.rows, {}, function() return {} end, M.SkillIcon)
-    e.unused:SetText(""); e.unused:SetVisible(false)
-    for _, l in ipairs(e.details) do l:SetText("-") end
-    refreshTesterHistory(e)
-    return
-  end
-  local elapsed = t.ended and t.testLength or Model.Duration(t, now)
-  -- while running, the KPIs are recomputed once a second (not every refresh)
-  local out = t.kpis
-  if not out or running then
-    if e.kpiCache and e.kpiCache.run == t and (running and now - e.kpiCache.at < 1) then out = e.kpiCache.out
-    else
-      out = M.Kpi.Compute(t.rec, elapsed, t.layouts, t.altDeck)
-      e.kpiCache = { run = t, at = now, out = out }
-    end
-  end
-  -- KPI cells; a span still running shows its value so far with "..."
-  for i, c in ipairs(KPI_COLS) do
-    local r = out[c[2]]
-    e.kpiHead[i]:SetText(c[1] .. ((r.live and not r.empty) and " ..." or ""))
-  end
-  for _, item in ipairs(e.kpiList) do
-    if item.values then
-      for i, c in ipairs(KPI_COLS) do
-        local r = out[c[2]]
-        local text = ""
-        if not r.empty then
-          local ok, v = pcall(item.cell, r)
-          text = ok and (v or "") or "?"
-        end
-        item.values[i]:SetText(text)
-      end
-    end
-  end
-  -- skills of the chosen span (default: the latest span with data)
-  local key = spanPick
-  if not key or out[key].empty then
-    key = "c1"
-    for _, c in ipairs(KPI_COLS) do if c[2]:sub(1, 1) == "c" and not out[c[2]].empty then key = c[2] end end
-  end
-  for i, b in ipairs(e.pick) do
-    b:SetEnabled(not out[KPI_COLS[i][2]].empty)
-    b:SetStyle({ borderColor = (KPI_COLS[i][2] == key) and GOLD or CLEAR })
-  end
-  local r = out[key]
-  fillGrid(e.rows, r.skills or {}, function(k) return skillSpanCells(k, r.damage or 0) end, M.SkillIcon)
-  e.unused:SetText((r.unused and #r.unused > 0) and ("Runes in your deck not cast: " .. table.concat(r.unused, ", ")) or "")
-  e.unused:SetVisible(r.unused ~= nil and #r.unused > 0)
-  -- details: the snapshot at the end of the chosen span, or the live numbers
-  local snaps = t.snaps or {}
-  local idx = ({ w1 = 1, c1 = 1, w2 = 2, c3 = 2, w3 = 3, c5 = 3 })[key]
-  local sum = snaps[idx] or (running and Model.Summary(t, now)) or snaps[#snaps]
-  if sum then
-    local d = detailTexts(sum, t)
-    for i, l in ipairs(e.details) do l:SetText(d[i]) end
-  end
-  refreshTesterHistory(e)
-end
-
-refreshTesterHistory = function(e)
-  local tests = M.tests or {}
-  e.noHistory:SetVisible(#tests == 0)
-  for i, l in ipairs(e.history) do
-    local h = tests[i]
-    if h then
-      local parts = {}
-      for j, sn in ipairs(h.snapshots or {}) do parts[#parts + 1] = CHECK_LABELS[j] .. " " .. M.Num(sn.dps) .. " DPS" end
-      l:SetText(tostring(h.when or "") .. "   " .. table.concat(parts, "   ") .. (h.stopped and "   (stopped)" or ""))
-    end
-    l:SetVisible(h ~= nil)
-  end
 end
 
 -- Export -------------------------------------------------------------------
@@ -1134,7 +916,6 @@ local function refreshExportChoices()
   pickDecks(false)
   setStatus(P.export.fileStatus, true, "")
   makeCodes()
-  if View.RefreshTestRuns then View.RefreshTestRuns() end
 end
 
 local function doExport()
@@ -1164,71 +945,6 @@ local function codeBox(spec)
     box.field, box.note } }
 end
 
--- Build Tester code (0.8.0): a saved run for Metrics & KPIs on the site, in
--- one or two parts (a text box holds 1,024 characters).
-View.NO_RUN = "(no Build Tester run yet)"
-
-local function runLabel(i, r)
-  local c5 = r.kpis and r.kpis.c5 or {}
-  return i .. ". " .. tostring(r.when or "?") .. "  ·  " .. (c5.dps and (M.Num(c5.dps) .. " DPS") or "older run, no KPIs")
-end
-
-local function makeTestCode()
-  local e = P.export
-  local tests = M.tests or {}
-  local idx = e.run:GetIndex()
-  local run = tests[idx]
-  local parts, why = nil, "Run a Build Tester test first (5:00 on the Training Dummy)."
-  if run then parts, why = M.Codes.Test(run) end
-  for i, box in ipairs(e.testBoxes) do
-    local code = parts and parts[i] or ""
-    box.value = code
-    box.field:SetText(code)
-    box.wrap:SetVisible(i == 1 or (parts ~= nil and parts[i] ~= nil))
-    box.title:SetText((parts and #parts > 1) and ("Build Tester " .. i .. "/" .. #parts) or "Build Tester")
-  end
-  e.testNote:SetText(parts and ((#parts > 1) and "Two parts: paste both into the same box on the site, one after the other." or (#parts[1] .. " characters")) or why)
-  e.testNote:RemoveClass(parts and "bad" or "dim")
-  e.testNote:AddClass(parts and "dim" or "bad")
-end
-
-local function refreshTestRuns()
-  local e = P.export
-  if not e.run then return end
-  local tests = M.tests or {}
-  local choices = {}
-  for i, r in ipairs(tests) do choices[i] = runLabel(i, r) end
-  if #choices == 0 then choices = { View.NO_RUN } end
-  e.run:SetChoices(choices)
-  e.run:SetValue(choices[1])
-  makeTestCode()
-end
-View.RefreshTestRuns = refreshTestRuns
-
-local function buildTestBox()
-  local e = P.export
-  e.run = UI.Dropdown{ choices = { View.NO_RUN }, value = View.NO_RUN, onChange = function() makeTestCode() end }
-  e.testBoxes = {}
-  local kids = {
-    label("Build Tester", "bright", { fontSize = 14 }),
-    label("A saved run for Metrics & KPIs on your build's Deck Builder page (Import a test). The last 10 runs are kept.", "dim",
-      { fontSize = 11, whiteSpace = "wrap", marginTop = 2 }),
-    UI.Row{ style = { alignItems = "center", marginTop = 8 }, children = { label("Run", "dim", { fontSize = 12, marginRight = 8 }), e.run } },
-  }
-  for i = 1, 2 do
-    local box = { value = "" }
-    box.field = UI.TextField{ text = "", maxLength = M.Codes.MAX_LENGTH, placeholder = "Run a Build Tester test first",
-      style = { width = "100%" }, onChange = function(el, v) if v ~= box.value then el:SetText(box.value) end end }
-    box.title = label("Build Tester", "dim", { fontSize = 11 })
-    box.wrap = UI.Column{ style = { marginTop = 8 }, children = { box.title, box.field } }
-    e.testBoxes[i] = box
-    kids[#kids + 1] = box.wrap
-  end
-  e.testNote = label("", "dim", { fontSize = 11, marginTop = 2, whiteSpace = "wrap" })
-  kids[#kids + 1] = e.testNote
-  return UI.Column{ class = "inset", style = { padding = 12, marginTop = 10 }, children = kids }
-end
-
 -- A framed space with a title and a one-line hint.
 local function section(title, hint, kids)
   local children = { label(title, "bright", { fontSize = 14 }), label(hint, "dim", { fontSize = 11, whiteSpace = "wrap", marginTop = 2 }) }
@@ -1252,8 +968,7 @@ local function buildExport()
     label("Copy each code (click in its box, Ctrl+A, then Ctrl+C) and paste it in the same box of Import on your build (its ... menu). " ..
       "Each code replaces only its own part of the build. No character name is included.", "dim",
       { whiteSpace = "wrap", fontSize = 12, marginTop = 2 }),
-    -- One space per part (owner, 2026-11-01): deck choice, Decks code, XP
-    -- codes, then the Build Tester code and the file.
+    -- One space per part (owner, 2026-11-01): deck choice, Decks code, XP codes, the file.
     section("Decks", "Pick the decks to export, then Make codes (it makes the Decks and XP codes).", {
       UI.Row{ style = { marginTop = 8 }, children = {
         UI.Column{ style = { flexGrow = 1, marginRight = 8 }, children = { field("Combat deck", e.combat) } },
@@ -1265,7 +980,6 @@ local function buildExport()
       e.status }),
     section("Deck code", "Paste it in the Decks box of Import on your build.", { boxes[1] }),
     section("XP codes", "Paste each in its own box of Import: Adventurer XP and Producer XP.", { boxes[2], boxes[3] }),
-    buildTestBox(),
     UI.Column{ class = "inset", style = { padding = 12, marginTop = 10 }, children = {
       label("Or save a file", "dim", { fontSize = 12 }),
       UI.Row{ style = { alignItems = "center", marginTop = 6 }, children = { e.skills, label("", "dim", { flexGrow = 1 }),
@@ -1333,8 +1047,8 @@ local function buildHudPage()
   } }
 end
 
-local BUILDERS = { meter = buildMeter, tester = buildTester, export = buildExport, hud = buildHudPage }
-local REFRESH = { meter = refreshMeter, tester = refreshTester }
+local BUILDERS = { meter = buildMeter, export = buildExport, hud = buildHudPage }
+local REFRESH = { meter = refreshMeter }
 
 local function buildWindow()
   local bar = {}
