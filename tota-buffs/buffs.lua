@@ -16,7 +16,7 @@
 local UI = Shroud.UI
 local B = {}
 
-B.VERSION = "1.3.7"
+B.VERSION = "1.3.8"
 B.SLUG = "tota-buffs"
 B.TAB_ICON_FILE = B.SLUG .. "/tab.png"
 B.PIXEL_FILE = B.SLUG .. "/px.png"   -- a TRANSPARENT square: the strips are images (bars cannot be clicked,
@@ -777,8 +777,8 @@ local function buildHot()
   hot.frame = UI.HudFrame{ id = "tb_hotbar", x = x0, y = y0, width = w, height = ht,
     children = { UI.Row{ style = { alignItems = "start", marginTop = GRIP }, children = cells } } }
   layoutHot()
-  hot.frame:SetVisible(S.hot.show)
-  hot.frameShown = S.hot.show
+  hot.frameShown = S.hot.show and (inCombat or S.hot.guide) and true or false
+  hot.frame:SetVisible(hot.frameShown)
 end
 
 -- mode: nil (nothing), "bar" (fill = value), "off" (switched off: a faint line)
@@ -853,6 +853,12 @@ function B.SetHotShown(on)
 end
 
 -- Settings from the panel, applied here in our own tick (see PUI above).
+-- The strips follow the game's combat bar: it is only on screen in combat mode
+-- (Z), so are they (owner, 2026-12-14). The alignment guide keeps them shown.
+local function hotWanted()
+  return S.hot.show and (inCombat or S.hot.guide) and true or false
+end
+
 applyHot = function()
   if not hot.frame then return end
   if B.pendingNudge then
@@ -862,7 +868,8 @@ applyHot = function()
     if type(x) == "number" then hot.frame:SetPosition(x + dx, y) end
     markDirty()
   end
-  if hot.frameShown ~= S.hot.show then hot.frame:SetVisible(S.hot.show); hot.frameShown = S.hot.show end
+  local want = hotWanted()
+  if hot.frameShown ~= want then hot.frame:SetVisible(want); hot.frameShown = want end
   if hot.relayout then hot.relayout = false; layoutHot() end
   local mv = hot.move
   if mv then
