@@ -16,7 +16,7 @@
 local UI = Shroud.UI
 local B = {}
 
-B.VERSION = "1.4.0"
+B.VERSION = "1.4.1"
 B.SLUG = "tota-buffs"
 B.TAB_ICON_FILE = B.SLUG .. "/tab.png"
 B.PIXEL_FILE = B.SLUG .. "/px.png"   -- a TRANSPARENT square: the strips are images (bars cannot be clicked,
@@ -1176,7 +1176,9 @@ end
 function B.BuildPanel(UIx)
   PUI = UIx or UI
   P = { groups = {}, skills = {}, items = {} }
-  P.title = lbl("Buff Monitoring", "title", { fontSize = 14, flexGrow = 1 })
+  P.title = lbl("Buff Monitoring", "title", { fontSize = 14 })
+  -- the version beside the title, small and dim (1.4.1)
+  P.version = lbl("v" .. B.VERSION, "dim", { fontSize = 11, marginLeft = 6, flexGrow = 1 })
   P.settings = buildSettings()
   -- 1.2.2: a gear (not a "Settings" button); lit while the settings show, and
   -- the settings replace the buff lists (hotbar and warnings only)
@@ -1262,7 +1264,7 @@ function B.BuildPanel(UIx)
   end
 
   local root = PUI.Column{ style = { flexShrink = 0 }, children = {
-    PUI.Row{ style = { alignItems = "center", marginBottom = 2 }, children = { P.title, gearCell } },
+    PUI.Row{ style = { alignItems = "center", marginBottom = 2 }, children = { P.title, P.version, gearCell } },
     P.settings, P.scroll } }
   paintGear()
   P.applyFolds()
