@@ -5,7 +5,7 @@
 TotaMeter = TotaMeter or {}
 local M = TotaMeter
 
-M.VERSION = "1.6.2"
+M.VERSION = "1.6.3"
 
 -- Slash commands (owner, 2026-10-30: /tota instead of /totameter), listed in
 -- the Setup tab and in the game's /help.
@@ -90,9 +90,16 @@ local function cap(s) return (string.gsub(s, "^%l", string.upper)) end
 -- Each part: { icon = <TIME_SHEET name>, text = short text, tip = full text }.
 function M.GameTimeInfo()
   if type(ShroudGetGameTime) ~= "function" then return nil end
-  local ok, t = pcall(ShroudGetGameTime)
-  M.lastGameTime = ok and t or nil   -- for /tota debug
-  if not ok or type(t) ~= "table" then return nil end
+  local ok, raw = pcall(ShroudGetGameTime)
+  if not ok or raw == nil then M.lastGameTime = nil return nil end
+  -- 1.6.3: the game hands back an object, not a Lua table (type "userdata"),
+  -- so 1.6.2 never read it: copy its fields into a table first.
+  local t = {}
+  for _, k in ipairs({ "Season", "PeriodOfDay", "MoonPhaseKey", "MoonPhase", "Hour", "Day", "Month", "Year" }) do
+    local okK, v = pcall(function() return raw[k] end)
+    if okK then t[k] = v end
+  end
+  M.lastGameTime = t   -- for /tota debug
   -- 1.6.2: ready as soon as any field is filled (1.6.1 also wanted a Year,
   -- which left every icon on its placeholder)
   local filled = (type(t.Season) == "string" and t.Season ~= "") or (type(t.PeriodOfDay) == "string" and t.PeriodOfDay ~= "")
@@ -227,7 +234,7 @@ M.HUD_ITEMS = {
 M.HUD_DEFAULT = { dps = true, peak = true, total = true, crit = true, share = true, max = false, perMinute = false, advXp = true, prodXp = true, loot = true, gold = true, clock = true }
 M.HUD_SKILL_CHOICES = { "3", "5", "8" }
 
-M.settings = { hud = true, hudShow = {}, hudSkills = 5, combatDeck = nil, altDeck = nil, includeSkills = true }
+M.settings = { hud = true, hudShow = {}, hudSkills = 5, combatDeck = nil, altDeck = nil, includeSkills = true, layout = 2 }
 for k, v in pairs(M.HUD_DEFAULT) do M.settings.hudShow[k] = v end
 
 function M.LoadSettings()
@@ -242,6 +249,11 @@ function M.LoadSettings()
       for _, item in ipairs(M.HUD_ITEMS) do
         if type(saved.hudShow[item.key]) == "boolean" then M.settings.hudShow[item.key] = saved.hudShow[item.key] end
       end
+    end
+    -- 1.6.3 (owner, 2026-12-15): the HUD's gold and loot lines had been switched
+    -- off in older saved settings; turn them back on once (Setup can still hide them).
+    if (tonumber(saved.layout) or 0) < 2 then
+      M.settings.hudShow.gold, M.settings.hudShow.loot, M.settings.hudShow.clock = true, true, true
     end
   end
   -- Build Tester runs saved before 1.5.0, read only: the Build Tester DLC copies them
