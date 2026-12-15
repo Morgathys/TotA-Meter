@@ -1,0 +1,238 @@
+[
+ {
+  "skill": "Absorb Impacts"
+ },
+ {
+  "skill": "Aetheric Feedback",
+  "effect": "Combat Focus",
+  "trigger": "spellCritical",
+  "window": 4,
+  "windowMax": 6.5,
+  "spec": "Focus Specialization"
+ },
+ {
+  "skill": "Air's Embrace",
+  "show": "long"
+ },
+ {
+  "skill": "Answering Blow",
+  "buff": false,
+  "trigger": "block",
+  "window": 2,
+  "windowMax": 4.5,
+  "spec": "Shield Specialization"
+ },
+ {
+  "skill": "Berserk"
+ },
+ {
+  "skill": "Berserker's Stance"
+ },
+ {
+  "skill": "Bolster Balance"
+ },
+ {
+  "skill": "Camouflage"
+ },
+ {
+  "skill": "Celestial Blessing",
+  "show": "long"
+ },
+ {
+  "skill": "Chaotic Feedback"
+ },
+ {
+  "skill": "Chaotic Shield",
+  "show": "long"
+ },
+ {
+  "skill": "Cocoon of Night"
+ },
+ {
+  "skill": "Dance"
+ },
+ {
+  "skill": "Dash"
+ },
+ {
+  "skill": "Death Shield",
+  "show": "long"
+ },
+ {
+  "skill": "Defensive Stance"
+ },
+ {
+  "skill": "Deflect",
+  "effect": "The shield block power"
+ },
+ {
+  "skill": "Dig In"
+ },
+ {
+  "skill": "Dodge"
+ },
+ {
+  "skill": "Douse",
+  "show": "long"
+ },
+ {
+  "skill": "Earth's Embrace",
+  "show": "long"
+ },
+ {
+  "skill": "Elysian Illumination",
+  "show": "long"
+ },
+ {
+  "skill": "Enlightenment",
+  "show": "long"
+ },
+ {
+  "skill": "Evasion"
+ },
+ {
+  "skill": "Flourish"
+ },
+ {
+  "skill": "Flurry"
+ },
+ {
+  "skill": "Fortify Defenses",
+  "trigger": "criticalTaken",
+  "window": 2
+ },
+ {
+  "skill": "Glancing Blow"
+ },
+ {
+  "skill": "Group Dance"
+ },
+ {
+  "skill": "Healing Grace"
+ },
+ {
+  "skill": "Ignite Weapon",
+  "show": "long"
+ },
+ {
+  "skill": "Immolation",
+  "show": "long"
+ },
+ {
+  "skill": "Inner Strength"
+ },
+ {
+  "skill": "Light",
+  "show": "long"
+ },
+ {
+  "skill": "Melody of Mending"
+ },
+ {
+  "skill": "Night Vision",
+  "show": "long"
+ },
+ {
+  "skill": "Obfuscate"
+ },
+ {
+  "skill": "Opportunity Strike",
+  "buff": false,
+  "trigger": "dodge",
+  "window": 2,
+  "windowMax": 4.5,
+  "spec": "Subterfuge Specialization"
+ },
+ {
+  "skill": "Parry"
+ },
+ {
+  "skill": "Passive Stance"
+ },
+ {
+  "skill": "Performance Stance"
+ },
+ {
+  "skill": "Pet Speed Training"
+ },
+ {
+  "skill": "Pet Strength Training"
+ },
+ {
+  "skill": "Pet Taunting Training"
+ },
+ {
+  "skill": "Provoking Shout"
+ },
+ {
+  "skill": "Purify",
+  "show": "long"
+ },
+ {
+  "skill": "Purify Burst",
+  "show": "long"
+ },
+ {
+  "skill": "Reckless Stance"
+ },
+ {
+  "skill": "Revenant Stance"
+ },
+ {
+  "skill": "Rhapsody of Recovery"
+ },
+ {
+  "skill": "Riposte",
+  "buff": false,
+  "trigger": "parry",
+  "window": 2,
+  "windowMax": 4.5,
+  "spec": "Blade Specialization"
+ },
+ {
+  "skill": "Savage Sonata"
+ },
+ {
+  "skill": "Shadow Form"
+ },
+ {
+  "skill": "Shield of Air",
+  "show": "long"
+ },
+ {
+  "skill": "Shield of Crystal",
+  "show": "long"
+ },
+ {
+  "skill": "Shield of Ice",
+  "show": "long"
+ },
+ {
+  "skill": "Silent Movement"
+ },
+ {
+  "skill": "Soothing Rain"
+ },
+ {
+  "skill": "Spellbinder Stance"
+ },
+ {
+  "skill": "Sprint"
+ },
+ {
+  "skill": "Strength of Earth",
+  "show": "long"
+ },
+ {
+  "skill": "Testudo"
+ },
+ {
+  "skill": "Torpor"
+ },
+ {
+  "skill": "Valiant Warden"
+ },
+ {
+  "skill": "Vanish"
+ }
+]
