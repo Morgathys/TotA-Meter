@@ -5,15 +5,13 @@
 TotaMeter = TotaMeter or {}
 local M = TotaMeter
 
-M.VERSION = "1.4.3"
+M.VERSION = "1.5.0"
 
 -- Slash commands (owner, 2026-10-30: /tota instead of /totameter), listed in
 -- the Setup tab and in the game's /help.
 M.CMD = "tota"
 M.COMMAND_LIST = {
   { "/tota", "Open or close the TotA Meter window" },
-  { "/tota tester start", "Start a Build Tester run: 5:00 from your first hit, KPIs at 1, 3 and 5 minutes" },
-  { "/tota tester reset", "Cancel or clear the Build Tester run" },
   { "/tota export", "Open the Export tab (codes for Tools of the Avatar)" },
   { "/tota setup", "Open this Setup tab" },
   { "/tota hud", "Show or hide the HUD" },
@@ -47,29 +45,6 @@ function M.Sheet()
     sheetTexture = (ok and type(tex) == "number") and tex or -1
   end
   return sheetTexture >= 0 and sheetTexture or nil
-end
-
--- KPI icons (0.7.0): one picture of 8 x 4 frames of 64 px (kpis.png), the
--- frames in this order, left to right then top to bottom.
-M.KPI_SHEET_FILE = M.SLUG .. "/kpis.png"
-M.KPI_SHEET = { "dps", "peakBurst", "opener", "rampUp", "killClock", "avgHit", "avgCrit", "critPower",
-  "critRate", "critGain", "tempo", "tempoEfficiency", "castGap", "deckUse", "rotationDepth", "lockedShare",
-  "altShare", "consistency", "spread", "downtime", "holdRatio", "trend", "focusSpent", "focusLevel",
-  "focusBalance", "focusRunway", "starved", "damagePerFocus", "focusPerCast" }
-M.KPI_SHEET_COLS, M.KPI_SHEET_ROWS = 8, 4
-local kpiIndex = {}
-for i, n in ipairs(M.KPI_SHEET) do kpiIndex[n] = i end
-local kpiTexture = nil
-function M.KpiIcon(name)
-  if kpiTexture == nil then
-    local ok, tex = pcall(ShroudLoadTexture, M.KPI_SHEET_FILE)
-    kpiTexture = (ok and type(tex) == "number") and tex or -1
-  end
-  local i = kpiIndex[name]
-  if kpiTexture < 0 or not i then return nil end
-  local col, row = (i - 1) % M.KPI_SHEET_COLS, math.floor((i - 1) / M.KPI_SHEET_COLS)
-  return { tex = kpiTexture, uv = { col / M.KPI_SHEET_COLS, row / M.KPI_SHEET_ROWS, 1 / M.KPI_SHEET_COLS, 1 / M.KPI_SHEET_ROWS },
-    key = "k:" .. name }
 end
 
 -- An icon: { tex, uv = { x, y, w, h }, key }, or nil when the sheet is missing.
@@ -187,7 +162,6 @@ M.HUD_SKILL_CHOICES = { "3", "5", "8" }
 
 M.settings = { hud = true, hudShow = {}, hudSkills = 5, combatDeck = nil, altDeck = nil, includeSkills = true }
 for k, v in pairs(M.HUD_DEFAULT) do M.settings.hudShow[k] = v end
-M.HISTORY = 10   -- finished Build Tester runs kept
 
 function M.LoadSettings()
   local saved = ShroudGetSavedVar("settings", "character")
@@ -203,23 +177,16 @@ function M.LoadSettings()
       end
     end
   end
+  -- Build Tester runs saved before 1.5.0, read only: the Build Tester DLC copies them
+  -- once into its own saved data (a DLC cannot read another add-on's saved variables).
   local h = ShroudGetSavedVar("tests", "character")
   M.tests = type(h) == "table" and h or {}
   M.LoadLoot()
   M.LoadXp()
-  M.LoadBosses()
 end
 
 function M.SaveSettings()
   ShroudSetSavedVar("settings", M.settings, "character")
-end
-
--- A finished Build Tester run, newest first, at most M.HISTORY.
-function M.RememberTest(summary)
-  table.insert(M.tests, 1, summary)
-  for i = #M.tests, M.HISTORY + 1, -1 do M.tests[i] = nil end
-  ShroudSetSavedVar("tests", M.tests, "character")
-  ShroudFlushSavedVars()
 end
 
 -- ---------------------------------------------------------------------------
@@ -475,84 +442,6 @@ end
 function M.ResetXp()
   M.xp = { adventurer = 0, producer = 0, gold = 0, seconds = 0 }
   saveSession(M.Now())
-end
-
--- ---------------------------------------------------------------------------
--- Boss kills (owner, 2026-12-12): how many times each boss of this list died
--- to you, your pet or your party. Kept per character until changed by hand
--- in the Bosses tab (for kills made before installing the add-on); Reset
--- meter does not touch them.
--- ---------------------------------------------------------------------------
-
-M.BOSSES = {
-  { name = "Torc'Dawl the Broken", zone = "Ravensmoor" },
-  { name = "Xavara, the Fire Pillar", zone = "Nightshade Pass" },
-  { name = "Baern'Dawl the Lonely", zone = "Ruined Keep" },
-  { name = "Paxillus Involutus", zone = "Ruined Keep" },
-  { name = "Goruk Mansmasher", zone = "Ruined Keep" },
-  { name = "T'eRKGL the Enforcer", zone = "Ruined Keep" },
-}
-M.BOSS_REPEAT = 30   -- seconds: the same boss dying again within this counts once
-M.BOSS_MAX = 999999
-M.bosses = {}        -- boss name -> kills
-local bossLastAt = {}
-
-local function bossByKey(name)
-  if type(name) ~= "string" or name == "" then return nil end
-  local key = M.LootKey((string.gsub(name, "^%s+", "")))
-  key = string.gsub(key, "%s+$", "")
-  for _, b in ipairs(M.BOSSES) do
-    if M.LootKey(b.name) == key then return b end
-  end
-  return nil
-end
-M.BossByName = bossByKey
-
-function M.LoadBosses()
-  local saved = ShroudGetSavedVar("bossKills", "character")
-  M.bosses = {}
-  for _, b in ipairs(M.BOSSES) do
-    local n = type(saved) == "table" and saved[b.name] or nil
-    M.bosses[b.name] = (type(n) == "number" and n >= 0 and n <= M.BOSS_MAX) and math.floor(n) or 0
-  end
-end
-
-local function saveBosses() ShroudSetSavedVar("bossKills", M.bosses, "character") end
-
-function M.BossKills(name) return M.bosses[name] or 0 end
-
--- Sets a boss's count by hand; returns the count kept, or nil.
-function M.SetBossKills(name, n)
-  if not bossByKey(name) then return nil end
-  n = tonumber(n)
-  if not n or n ~= n then return nil end
-  n = math.max(0, math.min(M.BOSS_MAX, math.floor(n)))
-  M.bosses[name] = n
-  saveBosses()
-  return n
-end
-
--- A creature died (combat line of kind "death", or the chat's "slain" line).
--- Returns the boss when it counted.
-function M.OnBossDeath(name, now)
-  local b = bossByKey(name)
-  if not b then return nil end
-  local last = bossLastAt[b.name]
-  if last and now >= last and now - last < M.BOSS_REPEAT then return nil end
-  bossLastAt[b.name] = now
-  M.bosses[b.name] = math.min(M.BOSS_MAX, (M.bosses[b.name] or 0) + 1)
-  saveBosses()
-  return b
-end
-
--- "Torc'Dawl the Broken has been slain by Seth Aeva's Ring of Fire!" ->
--- "Torc'Dawl the Broken", "Seth Aeva's Ring of Fire!"
-function M.SlainLine(message)
-  if type(message) ~= "string" or not string.find(message, " slain by ", 1, true) then return nil end
-  local text = string.gsub(message, "<[^>]->", "")
-  local victim, killer = string.match(text, "^%s*(.-) has been slain by (.+)$")
-  if not victim or victim == "" then return nil end
-  return victim, killer
 end
 
 -- The game's tooltip text: the last LOOT_TOOLTIP items, newest first (tooltips stop at 512 characters).
