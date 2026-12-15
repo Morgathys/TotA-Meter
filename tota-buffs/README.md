@@ -2,7 +2,7 @@
 
 An extension of **TotA Meter** for Shroud of the Avatar. It needs TotA Meter 1.4.3 or later and does nothing on its own.
 
-Version 1.3.7 · slug `tota-buffs` · minimum Lua API 56 · requires `tota-meter`.
+Version 1.3.8 · slug `tota-buffs` · minimum Lua API 56 · requires `tota-meter`.
 
 ## Install
 Copy the `tota-buffs` folder into your Lua folder next to `tota-meter` (type `/lua path` to find it), `/lua reload`, then switch **TotA Meter DLC - Buff Monitoring** ON in the Add-on Manager.
