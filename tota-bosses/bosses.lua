@@ -21,7 +21,7 @@
 local UI = Shroud.UI
 local K = {}
 
-K.VERSION = "1.3.2"
+K.VERSION = "1.3.3"
 K.SLUG = "tota-bosses"
 K.TAB_ID = "bosses"
 K.AFTER_TAB = "buffs"   -- our tab sits after Buff Monitoring's (owner, 2026-12-14)
@@ -614,7 +614,8 @@ end
 function K.BuildPanel(UIx)
   PUI = UIx or UI
   P = { rows = {}, settingsOpen = false }
-  P.title = lbl("Boss kills", "title", { fontSize = 14, flexGrow = 1 })
+  P.title = lbl("Boss kills", "title", { fontSize = 14, whiteSpace = "nowrap", flexShrink = 0 })
+  P.version = lbl("v" .. K.VERSION, "dim", { fontSize = 9, whiteSpace = "nowrap", marginLeft = 5, flexGrow = 1 })
   P.total = lbl("", "dim", { fontSize = 10, marginRight = 6, whiteSpace = "nowrap" })
   P.settings = buildSettings()
   local gearTex = packageTexture("gear.png")
@@ -658,7 +659,7 @@ function K.BuildPanel(UIx)
   P.empty:SetVisible(false)
   P.list = PUI.Scroll{ style = { height = K.LIST_H, flexShrink = 0 }, children = kids }
   local root = PUI.Column{ style = { flexShrink = 0 }, children = {
-    PUI.Row{ style = { alignItems = "center", marginBottom = 3 }, children = { P.title, P.total, gearCell } },
+    PUI.Row{ style = { alignItems = "center", marginBottom = 3 }, children = { P.title, P.version, P.total, gearCell } },
     P.settings, P.head, P.empty, P.list } }
   paintGear()
   panelDirty = true

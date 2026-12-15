@@ -2,7 +2,7 @@
 
 An extension of **TotA Meter** for Shroud of the Avatar. It needs TotA Meter 1.4.3 or later and does nothing on its own.
 
-Version 1.3.2 · slug `tota-bosses` · minimum Lua API 25 · requires `tota-meter`.
+Version 1.3.3 · slug `tota-bosses` · minimum Lua API 25 · requires `tota-meter`.
 
 ## Install
 Copy the `tota-bosses` folder into your Lua folder next to `tota-meter` (type `/lua path` to find it), `/lua reload`, then switch **TotA Meter DLC - Bosses count** ON in the Add-on Manager (a new add-on starts switched off).
