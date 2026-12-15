@@ -1,4 +1,4 @@
--- TotA Meter: Buff Timers (a TotA Meter DLC, owner 2026-12-13).
+-- TotA Meter DLC - Buff Monitoring (a TotA Meter DLC, owner 2026-12-13).
 --
 -- 1. Hotbar: a thin strip above each combat-deck slot whose rune gives you a
 --    buff: green while it runs (the fill is the time left), orange in its last
@@ -138,7 +138,7 @@ local function clock()
 end
 
 local function say(text)
-  if S and S.opts.chat then ShroudConsoleLog("[e8893a][Buff Timers][-] " .. tostring(text)) end
+  if S and S.opts.chat then ShroudConsoleLog("[e8893a][Buff Monitoring][-] " .. tostring(text)) end
 end
 
 -- 75 -> "1:15", 4000 -> "1h 06m", 200000 -> "2d 07h"
@@ -221,7 +221,7 @@ local function loadRules()
   if ShroudLoadData == nil then return end
   local ok, data = pcall(ShroudLoadData, "rules.json")
   if not ok or type(data) ~= "table" then
-    ShroudConsoleLog("[Buff Timers] rules.json could not be read: " .. tostring(data))
+    ShroudConsoleLog("[Buff Monitoring] rules.json could not be read: " .. tostring(data))
     return
   end
   for _, r in ipairs(data) do
@@ -705,16 +705,16 @@ end
 
 -- /totabuffs where: the place the player chose, as the fractions above.
 function B.Where()
-  if not hot.frame then ShroudConsoleLog("[Buff Timers] The strips are not built.") return end
+  if not hot.frame then ShroudConsoleLog("[Buff Monitoring] The strips are not built.") return end
   local x, y = hot.frame:GetPosition()
   local w, ht = hotGeometry()
   local si = screenUI()
   if not si or type(x) ~= "number" then
-    ShroudConsoleLog("[Buff Timers] Strips at x=" .. tostring(x) .. ", y=" .. tostring(y) .. " (no screen size on this client).")
+    ShroudConsoleLog("[Buff Monitoring] Strips at x=" .. tostring(x) .. ", y=" .. tostring(y) .. " (no screen size on this client).")
     return
   end
   local h = S.hot
-  ShroudConsoleLog(string.format("[Buff Timers] TB_POS cx=%.4f by=%.4f | x=%d y=%d w=%d h=%d | ui=%dx%d scale=%.3f %s | size=%d",
+  ShroudConsoleLog(string.format("[Buff Monitoring] TB_POS cx=%.4f by=%.4f | x=%d y=%d w=%d h=%d | ui=%dx%d scale=%.3f %s | size=%d",
     (x + w / 2) / si.uiWidth, (y + ht) / si.uiHeight, x, y, w, ht, si.uiWidth, si.uiHeight, tonumber(si.uiScale) or 0,
     tostring(si.mode), h.size or 3))
 end
@@ -1117,7 +1117,7 @@ end
 function B.BuildPanel(UIx)
   PUI = UIx or UI
   P = { groups = {}, skills = {}, items = {} }
-  P.title = lbl("Buff timers", "title", { fontSize = 14, flexGrow = 1 })
+  P.title = lbl("Buff Monitoring", "title", { fontSize = 14, flexGrow = 1 })
   P.settings = buildSettings()
   -- 1.2.2: a gear (not a "Settings" button); lit while the settings show, and
   -- the settings replace the buff lists (hotbar and warnings only)
@@ -1133,7 +1133,7 @@ function B.BuildPanel(UIx)
     P.settingsOpen = not P.settingsOpen
     P.settings:SetVisible(P.settingsOpen)
     P.content:SetVisible(not P.settingsOpen)
-    P.title:SetText(P.settingsOpen and "Buff timers: settings" or "Buff timers")
+    P.title:SetText(P.settingsOpen and "Buff Monitoring: settings" or "Buff Monitoring")
     paintGear()
   end
   if gearTex then
@@ -1207,14 +1207,14 @@ local function dump()
   for name, b in pairs(live) do
     n = n + 1
     local kind, group = classify(b)
-    ShroudConsoleLog(string.format("[Buff Timers] %s = %s | %s | %s left of %s (rune list %s, buff bar %s) | %s%s%s", dn(name), name, tostring(b.cat),
+    ShroudConsoleLog(string.format("[Buff Monitoring] %s = %s | %s | %s left of %s (rune list %s, buff bar %s) | %s%s%s", dn(name), name, tostring(b.cat),
       span(b.rem), span(b.total), span(b.remRune), b.remFlat and span(b.remFlat) or "-",
       kind or (givesBuff(name) and "hotbar" or "-"), group and (" / " .. group) or "", S.muted[name] and " (unticked)" or ""))
     for _, e in ipairs(b.effects) do
-      ShroudConsoleLog(string.format("[Buff Timers]     effect \"%s\": %s left of %s", e.label, span(e.rem), span(e.total)))
+      ShroudConsoleLog(string.format("[Buff Monitoring]     effect \"%s\": %s left of %s", e.label, span(e.rem), span(e.total)))
     end
   end
-  if n == 0 then ShroudConsoleLog("[Buff Timers] No buffs on you right now.") end
+  if n == 0 then ShroudConsoleLog("[Buff Monitoring] No buffs on you right now.") end
 end
 
 local function deckReport()
@@ -1229,15 +1229,15 @@ local function deckReport()
       end
     end
   end
-  ShroudConsoleLog("[Buff Timers] buffs the game lists: " .. (#raw > 0 and table.concat(raw, "; ") or "none"))
+  ShroudConsoleLog("[Buff Monitoring] buffs the game lists: " .. (#raw > 0 and table.concat(raw, "; ") or "none"))
   for i = 1, 10 do
     local name = hot.runes[i]
     if not name then
-      ShroudConsoleLog(string.format("[Buff Timers] slot %d: no fixed skill (empty, or several skills share it)", i % 10))
+      ShroudConsoleLog(string.format("[Buff Monitoring] slot %d: no fixed skill (empty, or several skills share it)", i % 10))
     else
       local rule = ruleFor(name)
       local rem, total = buffTime(name)
-      ShroudConsoleLog(string.format("[Buff Timers] slot %d: %s | rule: %s | learned: %s | buff found: %s | strip: %s", i % 10, name,
+      ShroudConsoleLog(string.format("[Buff Monitoring] slot %d: %s | rule: %s | learned: %s | buff found: %s | strip: %s", i % 10, name,
         rule and ((rule.show or "?") .. (rule.effect and (", watches \"" .. rule.effect .. "\"") or "")) or "none",
         S.known[name] and span(S.known[name]) or "no", (live[name] or liveLower[B.Key(name)]) and (rem and (span(rem) .. " left") or "yes, but no time") or "no",
         S.hotOff[name] and "off" or (hasTrigger(name) and "trigger" or (givesBuff(name) and "yes" or "no"))))
@@ -1252,7 +1252,7 @@ local function command(args)
     local hotKeep = S.hot
     S = defaults(); S.hot = hotKeep
     markDirty(); save(true)
-    ShroudConsoleLog("[Buff Timers] Forgot every followed buff (the hotbar settings stay).")
+    ShroudConsoleLog("[Buff Monitoring] Forgot every followed buff (the hotbar settings stay).")
   elseif cmd == "hotbar" then
     B.SetHotShown(not S.hot.show)
   elseif cmd == "where" then
@@ -1261,10 +1261,10 @@ local function command(args)
     deckReport()
   elseif cmd == "trace" then
     traceUntil = (ShroudTime or 0) + 60
-    ShroudConsoleLog("[Buff Timers] trace on for 60 s: every critical, dodge, parry and block the add-on receives, and the windows it opens.")
+    ShroudConsoleLog("[Buff Monitoring] trace on for 60 s: every critical, dodge, parry and block the add-on receives, and the windows it opens.")
   else
     dump()
-    ShroudConsoleLog("[Buff Timers] /totabuffs lists your buffs · hotbar: show or hide the strips · where: the strips' place and size · deck: what each slot's strip reads · trace: 60 s of trigger events · reset: forget the list.")
+    ShroudConsoleLog("[Buff Monitoring] /totabuffs lists your buffs · hotbar: show or hide the strips · where: the strips' place and size · deck: what each slot's strip reads · trace: 60 s of trigger events · reset: forget the list.")
   end
 end
 
@@ -1284,14 +1284,14 @@ local function guardedTick()
   local ok, err = pcall(tick)
   if not ok then
     errors = errors + 1
-    if errors == 1 or errors % 200 == 0 then ShroudConsoleLog("[Buff Timers] Error (x" .. errors .. "): " .. tostring(err)) end
+    if errors == 1 or errors % 200 == 0 then ShroudConsoleLog("[Buff Monitoring] Error (x" .. errors .. "): " .. tostring(err)) end
   end
 end
 
 function ShroudOnStart()
   local Meter = TotaMeter
   if type(Meter) ~= "table" or type(Meter.RegisterTab) ~= "function" then
-    ShroudConsoleLog("[Buff Timers] needs TotA Meter 1.4.3 or later: install or update TotA Meter, then /lua reload.")
+    ShroudConsoleLog("[Buff Monitoring] needs TotA Meter 1.4.3 or later: install or update TotA Meter, then /lua reload.")
     return
   end
   load()
@@ -1302,10 +1302,10 @@ function ShroudOnStart()
   local okC, c = pcall(ShroudGetPlayerCombatMode)
   inCombat = okC and c == true
   local okH, errH = pcall(buildHot)
-  if not okH then ShroudConsoleLog("[Buff Timers] The hotbar strips could not be built: " .. tostring(errH)) end
+  if not okH then ShroudConsoleLog("[Buff Monitoring] The hotbar strips could not be built: " .. tostring(errH)) end
   local tabTexture = nil
   local ok, reason = Meter.RegisterTab{
-    id = "buffs", name = "Buff timers", width = B.PANEL_W,
+    id = "buffs", name = "Buff Monitoring", width = B.PANEL_W,
     icon = function()
       if tabTexture == nil then
         local okT, tex = pcall(ShroudLoadTexture, B.TAB_ICON_FILE)
@@ -1317,12 +1317,12 @@ function ShroudOnStart()
     refresh = function(n) B.RefreshPanel(n) end,
     badge = function() return badge() end,
   }
-  if not ok then ShroudConsoleLog("[Buff Timers] Could not add the TotA Meter tab (" .. tostring(reason) .. ").") end
-  local okCmd = pcall(Shroud.Command, { name = "totabuffs", help = "Buff Timers: list your buffs; /totabuffs hotbar, where, deck, trace, reset.",
-    run = function(args) local okR, e = pcall(command, args) if not okR then ShroudConsoleLog("[Buff Timers] " .. tostring(e)) end end })
-  if not okCmd then ShroudConsoleLog("[Buff Timers] /totabuffs is not available.") end
+  if not ok then ShroudConsoleLog("[Buff Monitoring] Could not add the TotA Meter tab (" .. tostring(reason) .. ").") end
+  local okCmd = pcall(Shroud.Command, { name = "totabuffs", help = "Buff Monitoring: list your buffs; /totabuffs hotbar, where, deck, trace, reset.",
+    run = function(args) local okR, e = pcall(command, args) if not okR then ShroudConsoleLog("[Buff Monitoring] " .. tostring(e)) end end })
+  if not okCmd then ShroudConsoleLog("[Buff Monitoring] /totabuffs is not available.") end
   ShroudRegisterPeriodic("tb_tick", guardedTick, B.TICK, true)
-  ShroudConsoleLog("[Buff Timers] " .. B.VERSION .. " ready (" .. B.RULE_COUNT .. " skill rules): hover the tab on the right of the TotA Meter HUD.")
+  ShroudConsoleLog("[Buff Monitoring] " .. B.VERSION .. " ready (" .. B.RULE_COUNT .. " skill rules): hover the tab on the right of the TotA Meter HUD.")
 end
 
 -- Trigger windows (1.3.0): the combat lines your combat chat shows.
@@ -1359,7 +1359,7 @@ local function onCombatEvents(events)
         end
       end
       if tracing and (e.fromYou or e.toYou) and e.kind ~= "hit" and e.kind ~= "heal" then
-        ShroudConsoleLog(string.format("[Buff Timers] trace: %s | %s | damage %s%s | %s%s -> %s", tostring(e.kind), tostring(e.rune),
+        ShroudConsoleLog(string.format("[Buff Monitoring] trace: %s | %s | damage %s%s | %s%s -> %s", tostring(e.kind), tostring(e.rune),
           tostring(e.damageType), e.dot and " (tick)" or "", e.fromYou and "from you" or "", e.toYou and "to you" or "",
           #opened > 0 and ("window: " .. table.concat(opened, ", ")) or "no window"))
       end
@@ -1373,7 +1373,7 @@ function ShroudOnCombatEvents(events, dropped)
   local ok, err = pcall(onCombatEvents, events)
   if not ok then
     errors = errors + 1
-    if errors == 1 or errors % 200 == 0 then ShroudConsoleLog("[Buff Timers] Error (x" .. errors .. "): " .. tostring(err)) end
+    if errors == 1 or errors % 200 == 0 then ShroudConsoleLog("[Buff Monitoring] Error (x" .. errors .. "): " .. tostring(err)) end
   end
 end
 

@@ -75,7 +75,7 @@ The HUD's top line, under the title, shows **Adv XP** and **Prod XP**, each with
 ## Extensions (DLC)
 From 1.4.0 another add-on can add a tab on the right of the HUD. Hover the tab and its panel opens beside the HUD; it closes when the pointer leaves the tab and the panel. Click the tab to keep the panel open, click again to let it close. The tab's border turns orange or flashes red when the extension wants your attention. Without an extension installed, the HUD looks as before.
 
-The first extension is **Buff Timers** (`tota-buffs`). An extension declares `"dependencies": ["tota-meter"]` in its manifest and registers itself with `TotaMeter.RegisterTab{ id, name, icon, width, build, refresh, badge }` (see the comment at the top of the DLC section in `ui.lua`).
+The first extension is **Buff Monitoring** (`tota-buffs`). An extension declares `"dependencies": ["tota-meter"]` in its manifest and registers itself with `TotaMeter.RegisterTab{ id, name, icon, width, build, refresh, badge }` (see the comment at the top of the DLC section in `ui.lua`).
 
 ## Commands
 Type them in the chat box; the Setup tab lists them too.

@@ -1,11 +1,11 @@
-# TotA Meter: Buff Timers
+# TotA Meter DLC - Buff Monitoring
 
 An extension of **TotA Meter** for Shroud of the Avatar. It needs TotA Meter 1.4.3 or later and does nothing on its own.
 
 Version 1.3.7 · slug `tota-buffs` · minimum Lua API 56 · requires `tota-meter`.
 
 ## Install
-Copy the `tota-buffs` folder into your Lua folder next to `tota-meter` (type `/lua path` to find it), `/lua reload`, then switch **TotA Meter: Buff Timers** ON in the Add-on Manager.
+Copy the `tota-buffs` folder into your Lua folder next to `tota-meter` (type `/lua path` to find it), `/lua reload`, then switch **TotA Meter DLC - Buff Monitoring** ON in the Add-on Manager.
 
 ## Hotbar strips
 A thin strip sits above each combat-deck slot whose rune puts a buff on you (a rune locked in the slot, or the only rune assigned to it):

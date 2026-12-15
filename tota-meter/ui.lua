@@ -232,7 +232,7 @@ end
 --
 --   TotaMeter.RegisterTab{
 --     id = "buffs",                   -- unique, letters/digits/-/_
---     name = "Buff timers",           -- the tab's tooltip
+--     name = "Buff Monitoring",           -- the tab's tooltip
 --     icon = function() return tex end,  -- a texture id (or a function giving one)
 --     width = 330,                    -- the panel's width
 --     build = function(UI, Meter) return element end,  -- called once, the first time it opens; build

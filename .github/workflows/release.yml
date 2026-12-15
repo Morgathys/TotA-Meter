@@ -55,7 +55,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-  # Buff Timers (tota-buffs/): the same, tagged buffs-v<version> (2026-12-14)
+  # Buff Monitoring (tota-buffs/): the same, tagged buffs-v<version> (2026-12-14)
   release-buffs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -84,10 +84,10 @@ jobs:
           {
             jq -r .description tota-buffs/manifest.json
             echo
-            echo "**Install:** download \`tota-buffs-$v.zip\` below and unzip it into your Lua folder (type \`/lua path\` in game to find it). You should have \`<Lua folder>/tota-buffs/manifest.json\`. Type \`/lua reload\` and switch **Buff Timers** ON in the Add-on Manager."
+            echo "**Install:** download \`tota-buffs-$v.zip\` below and unzip it into your Lua folder (type \`/lua path\` in game to find it). You should have \`<Lua folder>/tota-buffs/manifest.json\`. Type \`/lua reload\` and switch **TotA Meter DLC - Buff Monitoring** ON in the Add-on Manager."
             echo
             echo "Requires TotA Meter 1.4.3 or later and the game's Lua API $(jq -r .min_api_version tota-buffs/manifest.json) or later."
           } > notes.md
-          gh release create "buffs-v$v" "tota-buffs-$v.zip" --target "$GITHUB_SHA" --title "Buff Timers $v" --notes-file notes.md
+          gh release create "buffs-v$v" "tota-buffs-$v.zip" --target "$GITHUB_SHA" --title "Buff Monitoring $v" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
