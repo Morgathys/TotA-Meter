@@ -1,0 +1,19 @@
+{
+  "manifest_version": 1,
+  "slug": "tota-buffs",
+  "name": "TotA Meter DLC - Buff Monitoring",
+  "version": "1.3.7",
+  "files": [
+    "buffs.lua"
+  ],
+  "icon": "icon.png",
+  "min_api_version": 56,
+  "dependencies": [
+    "tota-meter"
+  ],
+  "description": "An extension of TotA Meter (needs TotA Meter 1.4.3). Thin strips over your combat deck slots show the skill buffs they give: green while they run, red when one needs recasting, flashing magenta when a trigger opens the window to cast it. A tab on the TotA Meter HUD follows your long buffs: blessings (Devotional, Attunement, Adventure, Castle Atos, Dungeon), long skill buffs, food and potions, and warns before they wear off.",
+  "author": "Tools of the Avatar",
+  "data_files": [
+    "rules.json"
+  ]
+}
