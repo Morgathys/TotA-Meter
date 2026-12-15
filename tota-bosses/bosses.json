@@ -1,0 +1,494 @@
+[
+ {
+  "name": "Aether Corpion",
+  "where": "The Fall, NW Blackblade Mountains, The Rise, Sunless Barrens, Wynton's Folly",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Aether Dragon",
+  "where": "NW Blackblade Mountains, Plains Encounter, Southern Grunvald Barrens",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Aether Lich",
+  "where": "The Fall, Deep Ravenswood, Penmawr Island (east beach)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Ancient Black Dragon",
+  "where": "Myrkur",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Ancient Green Dragon",
+  "where": "Hills Encounter (overland)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Ancient Orange Dragon",
+  "where": "Hills Encounter (overland)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Ancient White Dragon",
+  "where": "Snowy Tundra Encounter (overland)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Ancient Yellow Dragon",
+  "where": "NW Blackblade Mountains",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Avara",
+  "where": "Town sieges (Forest Siege, Hills Siege) (Novia)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Baern'Dawl the Lonely",
+  "where": "Ruined Keep (Hidden Vale)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Binding Thrall",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Black Dragon",
+  "where": "Despair, Plains Encounter, Southern Grunvald Barrens",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Blackened Clockwork Dragon",
+  "where": "The Breach (Slangehodde)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Blue Pit Dragon",
+  "where": "Snowy Tundra Encounter (overland)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Brign, Lord of Water",
+  "where": "The Breach (Slangehodde)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Bronze Clockwork Dragon",
+  "where": "Blood Bay (clockwork dragon battle)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Brule Rocktooth",
+  "where": "Spectral Peaks",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Cap'n Markus Darkfeather",
+  "where": "Tartarus",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Charnel Glutton",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Cinderglass",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Clockwork Dragon",
+  "where": "Blood Bay (clockwork dragon battle)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Corpus",
+  "where": "Town sieges (Forest Siege, Hills Siege) (Novia)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Dolorast Vrul",
+  "where": "The Breach, Blood Bay, Opalis Ruins, Grunvald / Paladis / Verdantis Shardfall",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Dolus",
+  "where": "Town sieges (Forest Siege, Hills Siege) (Novia)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Elite Obsidian Troll",
+  "where": "Lost Vale",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Experiment 0175",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Fastus",
+  "where": "Town sieges (Forest Siege, Hills Siege) (Novia)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Ferocious Orange Pit Dragon",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Forsaken Ghost",
+  "where": "Ruins of Ravensmoor (Hidden Vale)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Frost Giant",
+  "where": "Jotungrund (Slangehodde)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Gael, Lord of Air",
+  "where": "The Breach (Slangehodde)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Garem Sloe",
+  "where": "Blood Bay, Grunvald / Paladis / Verdantis Shardfall",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Gold Clockwork Dragon",
+  "where": "The Breach (Slangehodde)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Goruk Mansmasher",
+  "where": "Ruined Keep (Hidden Vale)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Great K'rangg",
+  "where": "Ruin on Gearpalm Isle (The Shifting Sea)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Greater Daemon",
+  "where": "NW Blackblade Mountains; The Breach (wave battle)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Green Pit Dragon",
+  "where": "Hills Encounter (overland)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Hacked Spider V.4",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Harrowclaw",
+  "where": "The Sirens Foothills (summit)",
+  "trophy": false,
+  "coffer": true
+ },
+ {
+  "name": "Hollowmaw",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Hvitr the Pale",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Indigno",
+  "where": "Town sieges (Forest Siege, Hills Siege) (Novia)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "K'kongg",
+  "where": "The Breach (Slangehodde)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Lava Dragon",
+  "where": "Emberclutch (guards ore veins) (The Shifting Sea)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Lich of the Mound",
+  "where": "Deep Ravenswood (Hidden Vale)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Lord Tolask Nird",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Mountain Troll",
+  "where": "Vertas Pass (Novia)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Myrkdraugr",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Nefario",
+  "where": "Town sieges (Forest Siege, Hills Siege) (Novia)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Nefas",
+  "where": "Town sieges (Forest Siege, Hills Siege) (Novia)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Nightmare",
+  "where": "Desert / Plains Road / Swamp Road Encounters (overland) (Novia & Hidden Vale)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Obsidian Troll",
+  "where": "Lost Vale",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Orange Pit Dragon",
+  "where": "Hills Encounter; The Rise (shaft) (Verdantis (The Rise))",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Pack Alpha",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Paxillus Involutus",
+  "where": "Ruined Keep (Hidden Vale)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Pumpkin Head",
+  "where": "East Vauban Foothills; Plains Road Encounter (Drachvald) (Novia)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Purple Dragon",
+  "where": "Despair, Plains Encounter",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Pyre, Lord of Fire",
+  "where": "The Breach (Slangehodde)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Quartermaster Lazarus Kell",
+  "where": "Court of Blackwake Hold (under Blackwake Islet) (The Shifting Sea)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Ras'al'horag, Undead Lord",
+  "where": "Ruins of Ravensmoor (Throne Room) (Hidden Vale)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Razox Dread",
+  "where": "Owl's Head Sewers (Hidden Vale)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Red Dragon",
+  "where": "Plains Encounter (Novia)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Ribbit, The Frog King",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Riei Firefeather",
+  "where": "Wynton's Folly; Kas Ruins (Hidden Vale; North Paladis)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Rime Mother",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Scarhide",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Smilodon Fatalis",
+  "where": "Vikland",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Spawn of Pele",
+  "where": "The Breach (wave battle) (Slangehodde)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Suutak, Master of Tempests",
+  "where": "Well of Aldur",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "T'eRKGL the Enforcer",
+  "where": "Ruined Keep (Hidden Vale)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Temna",
+  "where": "Town sieges (Forest Siege, Hills Siege) (Novia)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "The Maze Keeper",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Tolask Nird Elite Guard",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Torc'Dawl the Broken",
+  "where": "Ravensmoor (Hidden Vale)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Troll",
+  "where": "Nightshade Pass, Ruined Keep",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Vashka, Siren Matriarch",
+  "where": "Siren Roost (under The Sirens Foothills)",
+  "trophy": false,
+  "coffer": true
+ },
+ {
+  "name": "Vitium",
+  "where": "Town sieges (Forest Siege, Hills Siege) (Novia)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "White Pit Dragon",
+  "where": "The Fall, Snowy Tundra Encounter",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Wrauk, Lord of Earth",
+  "where": "The Breach (Slangehodde)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Xen Trohop, Spider Queen",
+  "where": "Spectral Peaks (mine wave battle)",
+  "trophy": true,
+  "coffer": true
+ },
+ {
+  "name": "Xoach Trohop, Spider King",
+  "where": "Ruins of Ravensmoor (Hidden Vale)",
+  "trophy": true,
+  "coffer": false
+ },
+ {
+  "name": "Yellow Dragon",
+  "where": "Unknown",
+  "trophy": true,
+  "coffer": false
+ }
+]
