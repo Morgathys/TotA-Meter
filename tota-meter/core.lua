@@ -5,7 +5,7 @@
 TotaMeter = TotaMeter or {}
 local M = TotaMeter
 
-M.VERSION = "1.6.1"
+M.VERSION = "1.6.2"
 
 -- Slash commands (owner, 2026-10-30: /tota instead of /totameter), listed in
 -- the Setup tab and in the game's /help.
@@ -91,7 +91,13 @@ local function cap(s) return (string.gsub(s, "^%l", string.upper)) end
 function M.GameTimeInfo()
   if type(ShroudGetGameTime) ~= "function" then return nil end
   local ok, t = pcall(ShroudGetGameTime)
-  if not ok or type(t) ~= "table" or type(t.Hour) ~= "number" or (t.Year or 0) == 0 then return nil end
+  M.lastGameTime = ok and t or nil   -- for /tota debug
+  if not ok or type(t) ~= "table" then return nil end
+  -- 1.6.2: ready as soon as any field is filled (1.6.1 also wanted a Year,
+  -- which left every icon on its placeholder)
+  local filled = (type(t.Season) == "string" and t.Season ~= "") or (type(t.PeriodOfDay) == "string" and t.PeriodOfDay ~= "")
+    or (type(t.MoonPhaseKey) == "string" and t.MoonPhaseKey ~= "") or (type(t.Hour) == "number" and t.Hour > 0)
+  if not filled then return nil end
   local out = {}
   local season = string.lower(tostring(t.Season or ""))
   local sIcon = string.find(season, "spring") and "spring" or string.find(season, "summer") and "summer"
@@ -101,7 +107,7 @@ function M.GameTimeInfo()
   local moonName = (type(t.MoonPhase) == "string" and t.MoonPhase ~= "") and t.MoonPhase or (m and m[2]) or "-"
   out.moon = { icon = m and m[1] or nil, text = m and m[2] or moonName, tip = "Moon: " .. moonName }
   local period = string.lower(tostring(t.PeriodOfDay or ""))
-  local h = t.Hour % 24
+  local h = (type(t.Hour) == "number" and t.Hour or 0) % 24
   local pIcon
   if string.find(period, "dawn") or string.find(period, "sunrise") then pIcon = "dawn"
   elseif string.find(period, "dusk") or string.find(period, "sunset") or string.find(period, "evening") then pIcon = "dusk"

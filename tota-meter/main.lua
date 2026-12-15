@@ -236,6 +236,12 @@ function M.PrintDebug()
   M.Say(string.format("loot: \"You looted / harvested\" lines seen %d · items waiting for their line %d · logged %d · XP since reset: adventurer %s, producer %s",
     M.lootLinesSeen, #M.lootPending, #M.loot.items, M.Num(M.xp.adventurer), M.Num(M.xp.producer)))
   M.Say(string.format("gold since reset %s (purse now %s) · time counted %s", M.Num(M.xp.gold), tostring(ShroudPlayerGold), M.Clock(M.xp.seconds)))
+  local info = M.GameTimeInfo()
+  local t = M.lastGameTime
+  M.Say(string.format("game time: %s · Season %q · PeriodOfDay %q · MoonPhaseKey %q · MoonPhase %q · Hour %s · Day %s · Month %s · Year %s",
+    info and "read" or "not ready", tostring(t and t.Season), tostring(t and t.PeriodOfDay), tostring(t and t.MoonPhaseKey),
+    tostring(t and t.MoonPhase), tostring(t and t.Hour), tostring(t and t.Day), tostring(t and t.Month), tostring(t and t.Year)))
+  M.Say(M.View.HudDebug())
 end
 
 function M.PrintErrors(arg)
