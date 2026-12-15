@@ -5,7 +5,7 @@
 TotaMeter = TotaMeter or {}
 local M = TotaMeter
 
-M.VERSION = "1.6.0"
+M.VERSION = "1.6.1"
 
 -- Slash commands (owner, 2026-10-30: /tota instead of /totameter), listed in
 -- the Setup tab and in the game's /help.
@@ -56,13 +56,13 @@ function M.MetricIcon(name)
   return { tex = tex, uv = { (i - 1) * w, 0, w, 1 }, key = "m:" .. name }
 end
 
--- Game date and time icons (1.6.0, owner 2026-12-15): time.png, 17 frames of
--- 64 px side by side, in this order.
+-- Game date and time icons (1.6.0, owner 2026-12-15) and the HUD's gear (1.6.1):
+-- time.png, 18 frames of 64 px side by side, in this order.
 M.TIME_SHEET_FILE = M.SLUG .. "/time.png"
 M.TIME_SHEET = { "spring", "summer", "autumn", "winter",
   "moon_new", "moon_waxing_crescent", "moon_first_quarter", "moon_waxing_gibbous",
   "moon_full", "moon_waning_gibbous", "moon_third_quarter", "moon_waning_crescent",
-  "day", "night", "dawn", "dusk", "clock" }
+  "day", "night", "dawn", "dusk", "clock", "gear" }
 local timeIndex = {}
 for i, n in ipairs(M.TIME_SHEET) do timeIndex[n] = i end
 local timeTexture = nil

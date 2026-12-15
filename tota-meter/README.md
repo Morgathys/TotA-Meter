@@ -2,7 +2,7 @@
 
 DPS meter for **Shroud of the Avatar**, made for [Tools of the Avatar](https://tota.149600000.xyz). It counts only **your** damage and **your pet's**; other players and party members are ignored.
 
-Version 1.6.0 · slug `tota-meter` · minimum Lua API 25.
+Version 1.6.1 · slug `tota-meter` · minimum Lua API 25.
 
 ## Install
 1. Copy this `tota-meter` folder into your Lua folder (type `/lua path` in game to find it), or unzip the release zip there.
@@ -10,13 +10,13 @@ Version 1.6.0 · slug `tota-meter` · minimum Lua API 25.
    a package whose folder matches its slug, and the icons load from `tota-meter/`.
 2. Type `/lua reload`, then switch **TotA Meter** ON in the Add-on Manager.
 
-Open it with the **Menu** button on the HUD (or `/tota`). The window has three tabs: Meter, Export and Setup. The Meter's metrics are always shown, with "-" until the first hit.
+Open it with the **gear** at the top right of the HUD (or `/tota`). The window has three tabs: Meter, Export and Setup. The Meter's metrics are always shown, with "-" until the first hit.
 
 The **Build Tester** (5-minute runs, KPIs and the Build Tester code for the site) and the **Bosses** count are separate DLCs since 1.5.0. Runs saved by older versions stay in TotA Meter's saved data for the Build Tester DLC to take over.
 
 ## HUD
 From top to bottom, with a thin line between the sections (1.6.0):
-1. **The game's date and time**: season, moon phase, day or night, and the time of day, each with its icon. They follow the game clock (hover one for its full name).
+1. **The game's date and time**: icons for the season, the moon phase and day or night, then the time of day. They follow the game clock; hover an icon for its name.
 2. **Adv. XP** and **Prod. XP** gained since the last reset, each with its **XP/H**.
 3. **Combat**: DPS, peak, total, critical, then your top skills.
 4. **Gold** gained since the last reset with its **Gold/H**, and right under it the last item of note you looted.

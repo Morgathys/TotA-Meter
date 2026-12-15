@@ -491,8 +491,12 @@ function View.BuildHud()
   H = { stats = {}, skills = {}, cols = {} }
   T.cells, T.pages, T.hov, T.open, T.pinned, T.leftAt, T.curW, T.curH, T.dirty = {}, {}, {}, nil, nil, nil, nil, nil, true
   local title = label("TotA Meter " .. M.VERSION, "bright", { fontSize = 12, flexGrow = 1, whiteSpace = "nowrap" })
-  local menu = button("Menu", function() View.Toggle() end,
-    { fontSize = 11, paddingLeft = 8, paddingRight = 8, paddingTop = 1, paddingBottom = 1, marginLeft = 6 })
+  -- 1.6.1 (owner): a gear instead of the Menu button
+  local gearSpec = M.TimeIcon("gear")
+  local menu = gearSpec and UI.Image{ texture = gearSpec.tex, uv = gearSpec.uv, width = 18, height = 18,
+      tooltip = "TotA Meter: open the window", style = { marginLeft = 6 }, onClick = function() View.Toggle() end }
+    or button("Menu", function() View.Toggle() end,
+      { fontSize = 11, paddingLeft = 8, paddingRight = 8, paddingTop = 1, paddingBottom = 1, marginLeft = 6 })
   H.title = title
   local headRow = { title, menu }
   local icon = M.Icon()
@@ -505,15 +509,16 @@ function View.BuildHud()
   local function separator()
     return UI.Row{ style = { height = 1, backgroundColor = "#c7a66c40", marginTop = 5, marginBottom = 5, alignSelf = "stretch" } }
   end
-  -- Season | moon phase | day or night | time of day, each an icon and a short
-  -- text (hover for the full name), refreshed with the HUD.
+  -- Season | moon phase | day or night | time of day: icons only (1.6.1, owner),
+  -- the name in each one's tooltip; the time of day keeps its digits.
   H.time = { cells = {} }
   local timeCells = {}
   for i, part in ipairs({ "season", "moon", "period", "clock" }) do
     local holder = {}
-    holder.img = iconImage(M.TimeIcon("clock"), 16, { marginRight = 4 })
-    holder.text = label("-", "bright", { fontSize = 11, whiteSpace = "nowrap", flexShrink = 1 })
-    holder.cell = UI.Row{ style = { alignItems = "center", flexGrow = 1, flexShrink = 1, width = "25%" }, tooltip = "Game time",
+    holder.img = iconImage(M.TimeIcon("clock"), 18, { marginRight = part == "clock" and 4 or 0 })
+    holder.text = label("-", "bright", { fontSize = 11, whiteSpace = "nowrap" })
+    holder.text:SetVisible(part == "clock" or not holder.img)
+    holder.cell = UI.Row{ style = { alignItems = "center", marginRight = 12 }, tooltip = "Game time",
       children = holder.img and { holder.img, holder.text } or { holder.text } }
     holder.part = part
     H.time.cells[i] = holder
@@ -526,12 +531,12 @@ function View.BuildHud()
   -- Experience since the last reset: one line each, total on the left and
   -- XP/H on the right.
   local function totalLine(key, rateKey, colour)
-    local k = label(key, "dim", { fontSize = 12, whiteSpace = "nowrap", width = 64 })
+    local k = label(key, "dim", { fontSize = 12, whiteSpace = "nowrap", width = 58 })
     local vStyle = { fontSize = 12, whiteSpace = "nowrap", flexGrow = 1 }
     if colour then vStyle.color = colour end
     local v = label("0", "bright", vStyle)
-    local rk = label(rateKey, "dim", { fontSize = 12, whiteSpace = "nowrap", marginRight = 6 })
-    local r = label("-", "bright", { fontSize = 12, whiteSpace = "nowrap", textAlign = "right", width = 52 })
+    local rk = label(rateKey, "dim", { fontSize = 12, whiteSpace = "nowrap", marginRight = 4 })
+    local r = label("-", "bright", { fontSize = 12, whiteSpace = "nowrap", textAlign = "right", width = 44 })
     return UI.Row{ style = { alignItems = "center", marginTop = 1 }, children = { k, v, rk, r } }, v, r
   end
   local advRow, advValue, advRate = totalLine("Adv. XP:", "XP/H:")
@@ -638,8 +643,8 @@ local function layoutHud(skillCount)
     hudLayoutKey = key
     -- A generous first guess (lines are about 28 px tall in game); fitHud then
     -- sets the height the game actually laid out.
-    -- the four date/time cells need about 300 px
-    H.w = math.max(clock and 300 or 260, 190 + cols * 56)
+    -- 1.6.1: compact (owner): the XP and gold lines need about 230 px
+    H.w = math.max(230, 176 + cols * 52)
     H.h = 60 + rows * 30 + (skills > 0 and (30 + skills * 30) or 0) + (loot and 34 or 0) + (adv and 28 or 0) + (prod and 28 or 0)
       + (gold and 28 or 0) + (clock and 34 or 0)
     H.minH = H.h

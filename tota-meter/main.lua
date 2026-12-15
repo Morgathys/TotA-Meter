@@ -289,7 +289,7 @@ function ShroudOnStart()
   M.View.BuildHud()
   local ok, reason = Shroud.Command{ name = M.CMD, help = "TotA Meter: /tota [export, setup, hud, debug, errors]. The Setup tab lists them.",
     run = function(args) guard("/" .. M.CMD, command, args) end }
-  if not ok then M.Say("Could not add /" .. M.CMD .. " (" .. tostring(reason) .. "). Use the HUD's Menu button.") end
+  if not ok then M.Say("Could not add /" .. M.CMD .. " (" .. tostring(reason) .. "). Use the HUD's gear.") end
   ShroudRegisterPeriodic("tota_meter_tick", tick, M.TICK, true)
   -- The previous session's errors are shown apart and then forgotten. The
   -- list is replaced by an empty one (0.6.3: setting it to nil kept the old
@@ -303,7 +303,7 @@ function ShroudOnStart()
     M.previousErrorsVersion = prev.version
     pcall(ShroudSetSavedVar, "lastErrors", { list = {} }, "account")
   end
-  M.Say(M.VERSION .. " ready. Use the HUD's Menu button or /tota.")
+  M.Say(M.VERSION .. " ready. Use the HUD's gear or /tota.")
 end
 
 function ShroudOnLogOut()
