@@ -4,7 +4,7 @@
 -- opens a panel with every boss that gives a trophy or a coffer, one thin line
 -- each, with how many times you killed it. Kills are counted from the combat
 -- chat (the boss's death line) and from your target dying after you hit it, and
--- are raised to the game's own coffer counters and earned trophies. The
+-- are raised to the game's own kill counters (trophy and coffer steps). The
 -- settings (gear) can add - and + buttons on each line to correct a count.
 --
 -- Needs TotA Meter 1.4.3 (TotaMeter.RegisterTab); it does nothing on its own.
@@ -19,7 +19,7 @@
 local UI = Shroud.UI
 local K = {}
 
-K.VERSION = "1.0.0"
+K.VERSION = "1.1.0"
 K.SLUG = "tota-bosses"
 K.TAB_ID = "bosses"
 K.AFTER_TAB = "buffs"   -- our tab sits after Buff Monitoring's (owner, 2026-12-14)
@@ -102,11 +102,11 @@ local function defaults()
     v = 1,
     counts = {},   -- boss name -> kills
     last = {},     -- boss name -> wall-clock time of the last kill
-    game = {},     -- boss name -> the game's own coffer counter (kills since its Build 404)
+    game = {},     -- boss name -> the kills the game's trophy and coffer rows show
     opts = {
       buttons = false,    -- - and + on each line
       auto = true,        -- count kills from the combat chat and the target
-      sync = true,        -- raise counts to the game's coffer counters and earned trophies
+      sync = true,        -- raise counts to the game's kill counters (trophies and coffers)
       hideZero = false,   -- hide bosses never killed
       byKills = false,    -- most kills first (else by name)
       chat = true,        -- a chat line on each kill
@@ -234,62 +234,141 @@ end
 -- Counts are only ever raised to them, never lowered.
 -- ---------------------------------------------------------------------------
 
+K.TROPHY_TIERS = { Trophy = 1, Silver = 10, Gold = 100 }   -- owner: trophies at the 1st, 10th and 100th kill
+
+-- Every boss the game's achievement journal names, with the kills it shows.
+-- Coffer rows "Coffer of <boss> (N Kills)" and trophy rows "<boss> [Silver |Gold ]Trophy"
+-- are kill counters: their value is the kills, and an earned step means at
+-- least its number of kills (coffers 5..100, trophies 1, 10, 100).
+-- Returns { [raw boss name] = { boss = entry or nil, kills, coffers = {N = true}, trophies = {N = true} } }.
 local function readGame()
   if ShroudGetAchievements == nil then return nil end
   local ok, rows = pcall(ShroudGetAchievements)
   if not ok or type(rows) ~= "table" then return nil end
-  local floor = {}   -- boss name -> { coffer = kills, trophy = true }
+  local found = {}
+  local function entry(raw)
+    local key = K.Key(string.gsub(raw, "^[Tt]he%s+", ""))
+    local e = found[key]
+    if not e then e = { raw = raw, boss = bossNamed(raw), kills = 0, coffers = {}, trophies = {} }; found[key] = e end
+    return e
+  end
+  local function seenKills(e, row, tierKills)
+    local v = tonumber(row.value) or 0
+    if row.complete == true or row.earned == true then v = math.max(v, tierKills) end
+    local rungs = tonumber(row.earnedRungs) or 0
+    if (tonumber(row.totalRungs) or 0) == 3 and rungs >= 1 and tierKills == 1 then
+      v = math.max(v, ({ 1, 10, 100 })[math.min(rungs, 3)])   -- one row holding the three trophies
+    end
+    e.kills = math.max(e.kills, v)
+  end
   for _, row in ipairs(rows) do
     local name = type(row) == "table" and row.name or nil
     if type(name) == "string" then
-      local coffer = string.match(name, "^Coffer of (.-) %(%d+ Kills%)$")
+      local coffer, n = string.match(name, "^Coffer of (.-) %((%d+) Kills%)$")
       if coffer then
-        local boss = bossNamed(coffer)
-        local v = tonumber(row.value) or 0
-        if row.complete == true and (tonumber(row.goal) or 0) > v then v = tonumber(row.goal) end
-        if boss then
-          local f = floor[boss.name] or {}
-          f.coffer = math.max(f.coffer or 0, v)
-          floor[boss.name] = f
-        end
-      elseif row.earned == true then
-        local trophy = string.match(name, "^(.-) Gold Trophy$") or string.match(name, "^(.-) Silver Trophy$")
-          or string.match(name, "^(.-) Trophy$")
-        local boss = trophy and bossNamed(trophy) or nil
-        if boss then
-          local f = floor[boss.name] or {}
-          f.trophy = true
-          floor[boss.name] = f
+        local e = entry(coffer)
+        e.coffers[tonumber(n)] = true
+        seenKills(e, row, tonumber(n))
+      else
+        local raw, tier = string.match(name, "^(.-) (Gold) Trophy$")
+        if not raw then raw, tier = string.match(name, "^(.-) (Silver) Trophy$") end
+        if not raw then raw = string.match(name, "^(.-) Trophy$"); tier = raw and "Trophy" or nil end
+        if raw and raw ~= "" then
+          local e = entry(raw)
+          e.trophies[K.TROPHY_TIERS[tier]] = true
+          seenKills(e, row, K.TROPHY_TIERS[tier])
         end
       end
     end
   end
-  return floor
+  return found
 end
+K.ReadGame = readGame
 
 local function syncGame(report)
-  local floor = readGame()
-  if not floor then
+  local found = readGame()
+  if not found then
     if report then ShroudConsoleLog("[Bosses count] The game's achievements are not loaded yet: try again in a moment.") end
     return
   end
   local raised = {}
-  for name, f in pairs(floor) do
-    local boss = K.BY_KEY[K.Key(name)]
+  for _, e in pairs(found) do
+    local boss = e.boss
     if boss then
-      if f.coffer and f.coffer ~= S.game[name] then S.game[name] = f.coffer; markDirty() end
-      local want = math.max(f.coffer or 0, f.trophy and 1 or 0)
-      if S.opts.sync and want > K.Count(name) then
-        raised[#raised + 1] = string.format("%s %d -> %d", name, K.Count(name), want)
-        setCount(boss, want)
+      if e.kills ~= S.game[boss.name] then S.game[boss.name] = e.kills; markDirty() end
+      if S.opts.sync and e.kills > K.Count(boss.name) then
+        raised[#raised + 1] = string.format("%s %d -> %d", boss.name, K.Count(boss.name), e.kills)
+        setCount(boss, e.kills)
       end
     end
   end
+  table.sort(raised)
   if #raised > 0 then
-    ShroudConsoleLog("[Bosses count] Raised to the game's coffer counters and trophies: " .. table.concat(raised, ", ") .. ".")
+    ShroudConsoleLog("[Bosses count] Raised to the game's kill counters (trophies and coffers): " .. table.concat(raised, ", ") .. ".")
   elseif report then
-    ShroudConsoleLog("[Bosses count] Your counts already match the game's coffer counters and trophies.")
+    ShroudConsoleLog("[Bosses count] Your counts already match the game's kill counters.")
   end
+end
+
+-- /totabosses compare: the bosses the game's journal names against bosses.json.
+local function tiersText(set, all)
+  local have, miss = {}, {}
+  for _, n in ipairs(all) do if set[n] then have[#have + 1] = n else miss[#miss + 1] = n end end
+  return #have, table.concat(miss, "/")
+end
+
+local function compare()
+  local found = readGame()
+  if not found then
+    ShroudConsoleLog("[Bosses count] The game's achievements are not loaded yet: try again in a moment.")
+    return
+  end
+  local out = function(s) ShroudConsoleLog("[Bosses count] " .. s) end
+  local missing, noRows, wrong, partial, gameCount = {}, {}, {}, {}, 0
+  local seenBoss = {}
+  for _, e in pairs(found) do
+    gameCount = gameCount + 1
+    local hasT, hasC = next(e.trophies) ~= nil, next(e.coffers) ~= nil
+    local what = (hasT and "trophies" or "") .. ((hasT and hasC) and " + " or "") .. (hasC and "coffers" or "")
+    if not e.boss then
+      missing[#missing + 1] = string.format("%s (%s, %d kills)", e.raw, what, e.kills)
+    else
+      seenBoss[e.boss.name] = true
+      if hasT ~= e.boss.trophy or hasC ~= e.boss.coffer then
+        wrong[#wrong + 1] = string.format("%s: game has %s, list says %s", e.boss.name, what,
+          (e.boss.trophy and "trophies" or "") .. ((e.boss.trophy and e.boss.coffer) and " + " or "") .. (e.boss.coffer and "coffers" or ""))
+      end
+      if hasT then
+        local n, miss = tiersText(e.trophies, { 1, 10, 100 })
+        if n < 3 then
+          partial[#partial + 1] = string.format("%s trophies (missing %s)", e.boss.name, miss)
+        end
+      end
+      if hasC then
+        local n, miss = tiersText(e.coffers, { 5, 10, 25, 50, 100 })
+        if n < 5 then partial[#partial + 1] = string.format("%s coffers (missing %s)", e.boss.name, miss) end
+      end
+    end
+  end
+  for _, b in ipairs(K.BOSSES) do
+    if not seenBoss[b.name] then noRows[#noRows + 1] = b.name end
+  end
+  table.sort(missing); table.sort(noRows); table.sort(wrong); table.sort(partial)
+  out(string.format("Compare: the game's journal names %d bosses, the list has %d.", gameCount, #K.BOSSES))
+  -- long lists go out 15 names to a chat line
+  local function list(title, items)
+    if #items == 0 then out(title .. " (0): none.") return end
+    for i = 1, #items, 15 do
+      local part = {}
+      for j = i, math.min(i + 14, #items) do part[#part + 1] = items[j] end
+      out((i == 1 and (title .. " (" .. #items .. "): ") or "  ...") .. table.concat(part, "; ") .. (i + 15 > #items and "." or ";"))
+    end
+  end
+  list("In the game, missing from the list", missing)
+  list("In the list, no trophy or coffer row in the game", noRows)
+  list("Rewards differ", wrong)
+  list("Steps missing", partial)
+  out("Hidden achievements stay hidden, and a single-row trophy shows one row for its three steps.")
 end
 
 -- ---------------------------------------------------------------------------
@@ -324,11 +403,18 @@ local function tooltipFor(boss)
   if boss.trophy then rewards[#rewards + 1] = "trophies" end
   if boss.coffer then rewards[#rewards + 1] = "coffers" end
   if #rewards > 0 then parts[#parts + 1] = "Rewards: " .. table.concat(rewards, " and ") end
-  if boss.coffer and S.game[boss.name] then
-    local g = S.game[boss.name]
-    local nxt = nextCoffer(g)
-    parts[#parts + 1] = string.format("Game's coffer counter: %d%s", g, nxt and string.format(" (next coffer at %d)", nxt) or " (all coffers)")
+  if S.game[boss.name] then parts[#parts + 1] = string.format("Game's kill counter: %d", S.game[boss.name]) end
+  local n = K.Count(boss.name)
+  local steps = {}
+  if boss.trophy then
+    local t = (n < 1 and 1) or (n < 10 and 10) or (n < 100 and 100) or nil
+    steps[#steps + 1] = t and string.format("next trophy at %d", t) or "all trophies"
   end
+  if boss.coffer then
+    local c = nextCoffer(n)
+    steps[#steps + 1] = c and string.format("next coffer at %d", c) or "all coffers"
+  end
+  if #steps > 0 then parts[#parts + 1] = table.concat(steps, ", ") end
   local t = S.last[boss.name]
   if type(t) == "number" and t > 1000000000 then
     local okD, d = pcall(os.date, "%Y-%m-%d", t)
@@ -392,12 +478,12 @@ local function buildSettings()
   return PUI.Column{ visible = false, children = {
     toggle("- and + buttons on each line, to correct a count", "buttons"),
     toggle("Count kills automatically (combat chat and dead target)", "auto"),
-    toggle("Raise counts to the game's coffer counters and trophies", "sync", function(on) if on then syncPending = true end end),
+    toggle("Raise counts to the game's kill counters (trophies, coffers)", "sync", function(on) if on then syncPending = true end end),
     toggle("Hide bosses never killed", "hideZero"),
     toggle("Most kills first (else by name)", "byKills"),
     toggle("Chat line on each kill", "chat"),
     lbl("A kill counts when the boss's death shows in your combat chat, or when your target dies after you hit it. "
-      .. "Coffer counters only started with the game's Build 404 (December 10, 2026), so earlier kills come from your own count.", "dim",
+      .. "The game's trophies mark the 1st, 10th and 100th kill and its coffers the 5th to 100th; coffers only count from Build 404 (December 10, 2026). /totabosses compare checks the list against the game.", "dim",
       { fontSize = 10, whiteSpace = "wrap", marginTop = 4 }),
   } }
 end
@@ -546,6 +632,8 @@ local function command(args)
     ShroudConsoleLog("[Bosses count] For 5 minutes, every death line of your combat chat is printed with the name the add-on reads.")
   elseif cmd == "sync" then
     syncGame(true)
+  elseif cmd == "compare" then
+    compare()
   elseif cmd == "set" then
     local n, name = string.match(rest or "", "^(%d+)%s+(.+)$")
     local boss, why = findBoss(name)
@@ -571,7 +659,7 @@ local function command(args)
       if n > 0 then lines[#lines + 1] = string.format("%s %d", b.name, n) end
     end
     ShroudConsoleLog("[Bosses count] " .. K.TotalText() .. (#lines > 0 and (": " .. table.concat(lines, ", ")) or "") .. ".")
-    ShroudConsoleLog("[Bosses count] /totabosses set <kills> <boss> · sync: read the game's coffers and trophies now · log: print death lines for 5 min · reset yes: forget every count.")
+    ShroudConsoleLog("[Bosses count] /totabosses set <kills> <boss> · sync: read the game's kill counters now · compare: the game's bosses against the list · log: print death lines for 5 min · reset yes: forget every count.")
   end
 end
 
