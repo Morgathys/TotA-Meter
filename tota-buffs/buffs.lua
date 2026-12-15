@@ -16,7 +16,7 @@
 local UI = Shroud.UI
 local B = {}
 
-B.VERSION = "1.3.8"
+B.VERSION = "1.3.9"
 B.SLUG = "tota-buffs"
 B.TAB_ICON_FILE = B.SLUG .. "/tab.png"
 B.PIXEL_FILE = B.SLUG .. "/px.png"   -- a TRANSPARENT square: the strips are images (bars cannot be clicked,
@@ -495,7 +495,9 @@ local function track(now)
       rec.effects = rec.effects or {}
       local seen = {}
       for _, e in ipairs(b.effects) do
-        if kind == "blessing" and e.total > 0 and e.total < b.total - 60 and e.label ~= "" then
+        -- only real parts of the blessings in fixed places: "None" is the game's
+        -- placeholder line, and Celestial Blessing's parts change when recast (1.3.9)
+        if kind == "blessing" and group and e.total > 0 and e.total < b.total - 60 and e.label ~= "" and e.label ~= "None" then
           seen[e.label] = true
           rec.effects[e.label] = { total = e.total, endsAt = t + e.rem }
           local we = warnAt(e.total)
@@ -504,7 +506,15 @@ local function track(now)
         end
       end
       for label, e in pairs(rec.effects) do
-        if not seen[label] and e.endsAt > t + 5 then e.endsAt = t end
+        if not group or label == "None" then
+          rec.effects[label] = nil      -- kept by 1.3.8 and earlier: forget it
+        elseif not seen[label] and e.endsAt > t + 120 then
+          rec.effects[label] = nil      -- gone long before its end: the buff changed, not a part that wore off
+        elseif not seen[label] and e.endsAt > t then
+          e.endsAt = t
+        end
+      end
+      for label, e in pairs(rec.effects) do
         if e.endsAt <= t then
           if not (rec.warned and rec.warned["end:" .. label]) then
             warn(rec, "end:" .. label, "[ff5050]" .. dn(name) .. ": " .. label .. " has worn off.[-]", nil)
