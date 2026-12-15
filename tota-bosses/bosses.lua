@@ -21,7 +21,7 @@
 local UI = Shroud.UI
 local K = {}
 
-K.VERSION = "1.2.0"
+K.VERSION = "1.3.0"
 K.SLUG = "tota-bosses"
 K.TAB_ID = "bosses"
 K.AFTER_TAB = "buffs"   -- our tab sits after Buff Monitoring's (owner, 2026-12-14)
@@ -33,8 +33,16 @@ K.HIT_MEMORY = 300       -- a boss you hit counts when you then see it dead as y
 K.SAME_KILL = 20         -- seconds: the combat line and the dead target of one kill count once
 K.PANEL_W = 290
 K.LIST_H = 440           -- the list scrolls past this height
+K.LIST_H_SETTINGS = 300  -- shorter under the settings, where its lines set the respawn timers
 K.ROW_H = 15             -- one thin line per boss (owner: "there's a lot of bosses")
 K.FONT = 10
+K.FIRST_ROWS = 25        -- lines built at once; the rest come K.ROWS_PER_REFRESH at a time (the game
+K.ROWS_PER_REFRESH = 10  -- refuses elements made faster than ~200 a second after a burst of 500)
+K.RESPAWN_STEP = 10      -- minutes: respawn timers are set in steps of 10 minutes (owner, 2026-12-15)
+K.RESPAWN_MAX = 1440     -- minutes
+K.TIMER_W = 52           -- "1:00:00 |"
+K.COUNT_W = 34           -- "60+1"
+K.BTN_W = 17             -- an 11 px mark and its margins
 K.COFFER_STEPS = { 5, 10, 25, 50, 100 }
 
 local GOLD, DIM, BRIGHT = "#c7a66b", "@text-dim", "@text-bright"
@@ -66,7 +74,8 @@ local function loadBosses()
   for _, b in ipairs(data) do
     if type(b) == "table" and type(b.name) == "string" and b.name ~= "" then
       local boss = { name = b.name, where = type(b.where) == "string" and b.where or "",
-        trophy = b.trophy == true, coffer = b.coffer == true, key = K.Key(b.name) }
+        trophy = b.trophy == true, coffer = b.coffer == true, key = K.Key(b.name),
+        respawn = tonumber(b.respawn) or 0 }
       K.BOSSES[#K.BOSSES + 1] = boss
       K.BY_KEY[boss.key] = boss
     end
@@ -106,6 +115,7 @@ local function defaults()
     last = {},     -- boss name -> wall-clock time of the last kill
     game = {},     -- boss name -> the kills the game's achievement rows show (nil: no row)
     pending = {},  -- boss name -> { clock times }: kills seen since the game's number last went up
+    respawn = {},  -- boss name -> respawn minutes set in the settings (0 = no timer)
     opts = {
       buttons = false,    -- - and + on each line
       auto = true,        -- count kills from the combat chat and the target
@@ -121,7 +131,7 @@ local function load()
   S = defaults()
   local ok, saved = pcall(ShroudGetSavedVar, "state", "character")
   if not ok or type(saved) ~= "table" then return end
-  for _, k in ipairs({ "counts", "last", "game", "pending" }) do
+  for _, k in ipairs({ "counts", "last", "game", "pending", "respawn" }) do
     if type(saved[k]) == "table" then S[k] = saved[k] end
   end
   if type(saved.opts) == "table" then
@@ -168,6 +178,38 @@ end
 function K.CountText(name)
   if K.FromGame(name) and K.Pending(name) > 0 then return string.format("%d+%d", S.game[name], K.Pending(name)) end
   return tostring(K.Count(name))
+end
+
+-- Respawn timers: minutes from the settings, else bosses.json's default (0 = none).
+-- The timer runs from the last kill this add-on saw (combat chat, dead target or +).
+function K.Respawn(boss)
+  local m = S and S.respawn[boss.name]
+  if type(m) == "number" then return m end
+  return boss.respawn or 0
+end
+
+local function clockSecs(t)
+  t = math.max(0, math.floor(t + 0.5))
+  local h, m, sec = math.floor(t / 3600), math.floor(t / 60) % 60, t % 60
+  if h > 0 then return string.format("%d:%02d:%02d", h, m, sec) end
+  return string.format("%d:%02d", m, sec)
+end
+
+-- text and colour of the timer cell, with the separator before the count
+function K.TimerText(boss, nowClock, settings)
+  local mins = K.Respawn(boss)
+  if settings then
+    if mins <= 0 then return "off |", DIM end
+    if mins % 60 == 0 then return string.format("%dh |", math.floor(mins / 60)), GOLD end
+    if mins > 60 then return string.format("%dh%02d |", math.floor(mins / 60), mins % 60), GOLD end
+    return string.format("%dm |", mins), GOLD
+  end
+  if mins <= 0 then return "|", DIM end
+  local last = S and S.last[boss.name]
+  if type(last) ~= "number" then return "-- |", DIM end
+  local left = last + mins * 60 - nowClock
+  if left > 0 then return clockSecs(left) .. " |", "#e8a23a" end
+  return "up |", "#6fbf5a"
 end
 
 local function setCount(boss, n)   -- the add-on's own count
@@ -461,6 +503,9 @@ local function tooltipFor(boss)
     steps[#steps + 1] = c and string.format("next coffer at %d", c) or "all coffers"
   end
   if #steps > 0 then parts[#parts + 1] = table.concat(steps, ", ") end
+  if K.Respawn(boss) > 0 then
+    parts[#parts + 1] = string.format("Respawn: %d min (set in the settings, steps of 10)", K.Respawn(boss))
+  end
   local t = S.last[boss.name]
   if type(t) == "number" and t > 1000000000 then
     local okD, d = pcall(os.date, "%Y-%m-%d", t)
@@ -474,11 +519,24 @@ local function bump(r, d)
   if not r.boss then return end
   if K.FromGame(r.boss.name) then return end   -- the game's number: nothing to correct
   setCount(r.boss, K.Own(r.boss.name) + d)
+  if d > 0 then S.last[r.boss.name] = clock() end
   local n = K.Count(r.boss.name)
   r.count:SetText(K.CountText(r.boss.name))
   r.count:SetStyle({ color = n > 0 and BRIGHT or DIM })
   r.name:SetStyle({ color = n > 0 and "@text" or DIM })
   if P and P.total then P.total:SetText(K.TotalText()) end
+end
+
+-- A click on a respawn - or + (settings): steps of 10 minutes.
+local function stepRespawn(r, d)
+  if not r.boss then return end
+  local m = K.Respawn(r.boss) + d * K.RESPAWN_STEP
+  m = math.max(0, math.min(K.RESPAWN_MAX, m))
+  S.respawn[r.boss.name] = m
+  markDirty()
+  local text, color = K.TimerText(r.boss, clock(), true)
+  r.timer:SetText(text)
+  r.timer:SetStyle({ color = color })
 end
 
 local function markButton(file, text, tip, fn)
@@ -493,13 +551,20 @@ end
 
 local function makeRow(i)
   local r = { boss = nil }
+  local cell = { fontSize = K.FONT, height = K.ROW_H, whiteSpace = "nowrap", flexShrink = 0 }
   r.name = lbl("", "text", { fontSize = K.FONT, height = K.ROW_H, whiteSpace = "nowrap", flexGrow = 1, flexShrink = 1 })
-  r.count = lbl("", "bright", { fontSize = K.FONT, height = K.ROW_H, width = 28, textAlign = "right", whiteSpace = "nowrap", flexShrink = 0 })
+  r.tMinus = markButton("minus.png", "-", "Respawn 10 minutes shorter", function() stepRespawn(r, -1) end)
+  r.timer = lbl("|", "dim", { fontSize = K.FONT, height = K.ROW_H, whiteSpace = "nowrap", flexShrink = 0, width = K.TIMER_W, textAlign = "right" })
+  r.tPlus = markButton("plus.png", "+", "Respawn 10 minutes longer", function() stepRespawn(r, 1) end)
   r.minus = markButton("minus.png", "-", "One kill less", function() bump(r, -1) end)
+  r.count = lbl("", "bright", { fontSize = K.FONT, height = K.ROW_H, whiteSpace = "nowrap", flexShrink = 0, width = K.COUNT_W, textAlign = "right" })
   r.plus = markButton("plus.png", "+", "One kill more", function() bump(r, 1) end)
+  r.tMinus:SetVisible(false); r.tPlus:SetVisible(false); r.minus:SetVisible(false); r.plus:SetVisible(false)
   r.row = PUI.Row{ style = { alignItems = "center", height = K.ROW_H, paddingLeft = 3, paddingRight = 3,
-    backgroundColor = (i % 2 == 0) and "#ffffff0a" or "#00000000" }, children = { r.name, r.minus, r.count, r.plus } }
-  r.buttons = nil
+    backgroundColor = (i % 2 == 0) and "#ffffff0a" or "#00000000" },
+    children = { r.name, r.tMinus, r.timer, r.tPlus, r.minus, r.count, r.plus } }
+  r.row:SetVisible(false)
+  r.mode = nil
   return r
 end
 
@@ -529,10 +594,6 @@ local function buildSettings()
     toggle("Hide bosses never killed", "hideZero"),
     toggle("Most kills first (else by name)", "byKills"),
     toggle("Chat line on each kill", "chat"),
-    lbl("Where the game has a kill counter (its Slain, Vanquished and Coffer achievements), the line shows it, "
-      .. "with kills seen since as +N until the journal catches up. Elsewhere a kill counts when the boss's death shows "
-      .. "in your combat chat, or when your target dies after you hit it. /totabosses compare checks the list and counts against the game.", "dim",
-      { fontSize = 10, whiteSpace = "wrap", marginTop = 4 }),
   } }
 end
 
@@ -553,7 +614,7 @@ function K.BuildPanel(UIx)
   local function toggleSettings()
     P.settingsOpen = not P.settingsOpen
     P.settings:SetVisible(P.settingsOpen)
-    P.list:SetVisible(not P.settingsOpen)
+    P.list:SetStyle({ height = P.settingsOpen and K.LIST_H_SETTINGS or K.LIST_H })
     P.title:SetText(P.settingsOpen and "Boss kills: settings" or "Boss kills")
     paintGear()
     panelDirty = true
@@ -565,19 +626,26 @@ function K.BuildPanel(UIx)
   end
   gearCell = PUI.Column{ tooltip = "Settings", style = { alignItems = "center", justifyContent = "center",
     paddingLeft = 2, paddingRight = 2, paddingTop = 2, paddingBottom = 2, borderWidth = 1, borderRadius = 4 }, children = { gearPic } }
+  -- column heads: Boss ........ Respawn | Kills
+  local head = { fontSize = 9, height = 13, whiteSpace = "nowrap", flexShrink = 0 }
+  P.hSpace = {}
+  local function space() local e = lbl("", "dim", { width = K.BTN_W, height = 13, flexShrink = 0 }); P.hSpace[#P.hSpace + 1] = e; e:SetVisible(false); return e end
+  P.head = PUI.Row{ style = { alignItems = "center", paddingLeft = 3, paddingRight = 3, marginBottom = 1 }, children = {
+    lbl("Boss", "dim", { fontSize = 9, height = 13, flexGrow = 1 }), space(),
+    lbl("Respawn |", "dim", { fontSize = 9, height = 13, whiteSpace = "nowrap", flexShrink = 0, width = K.TIMER_W, textAlign = "right" }), space(), space(),
+    lbl("Kills", "dim", { fontSize = 9, height = 13, whiteSpace = "nowrap", flexShrink = 0, width = K.COUNT_W, textAlign = "right" }), space() } }
   local kids = {}
-  for i = 1, #K.BOSSES do
+  for i = 1, math.min(K.FIRST_ROWS, #K.BOSSES) do
     local r = makeRow(i)
     P.rows[i] = r
     kids[#kids + 1] = r.row
   end
   P.empty = lbl("No boss killed yet.", "dim", { fontSize = 11, marginTop = 4 })
   P.empty:SetVisible(false)
-  kids[#kids + 1] = P.empty
   P.list = PUI.Scroll{ style = { height = K.LIST_H, flexShrink = 0 }, children = kids }
   local root = PUI.Column{ style = { flexShrink = 0 }, children = {
     PUI.Row{ style = { alignItems = "center", marginBottom = 3 }, children = { P.title, P.total, gearCell } },
-    P.settings, P.list } }
+    P.settings, P.head, P.empty, P.list } }
   paintGear()
   panelDirty = true
   return root
@@ -586,7 +654,7 @@ end
 local function ordered()
   local list = {}
   for _, b in ipairs(K.BOSSES) do
-    if not (S.opts.hideZero and K.Count(b.name) == 0) then list[#list + 1] = b end
+    if not (S.opts.hideZero and K.Count(b.name) == 0 and not (P and P.settingsOpen)) then list[#list + 1] = b end
   end
   if S.opts.byKills then
     table.sort(list, function(a, c)
@@ -599,33 +667,66 @@ local function ordered()
 end
 
 -- While the panel is open, at every HUD refresh (runs as TotA Meter).
+-- While the panel is open, at every HUD refresh (runs as TotA Meter, twice a second).
 function K.RefreshPanel(now)
   if not P or not S then return end
-  if not panelDirty then return end
-  panelDirty = false
-  local list = ordered()
-  local buttons = S.opts.buttons == true
-  for i, r in ipairs(P.rows) do
-    local boss = list[i]
-    r.boss = boss
-    r.row:SetVisible(boss ~= nil)
-    if boss then
-      local n = K.Count(boss.name)
-      r.name:SetText(boss.name)
-      r.name:SetStyle({ color = n > 0 and "@text" or DIM })
-      r.count:SetText(K.CountText(boss.name))
-      r.count:SetStyle({ color = n > 0 and BRIGHT or DIM })
-      r.row:SetTooltip(tooltipFor(boss))
-      local show = buttons and not K.FromGame(boss.name)
-      if r.buttons ~= show then
-        r.buttons = show
-        r.minus:SetVisible(show)
-        r.plus:SetVisible(show)
+  -- the rest of the lines, a few per refresh
+  local built = #P.rows
+  if built < #K.BOSSES then
+    for i = built + 1, math.min(built + K.ROWS_PER_REFRESH, #K.BOSSES) do
+      local r = makeRow(i)
+      P.rows[i] = r
+      P.list:Add(r.row)
+    end
+    panelDirty = true
+  end
+  local nowClock = clock()
+  local settings = P.settingsOpen == true
+  if panelDirty then
+    panelDirty = false
+    local list = ordered()
+    local buttons = S.opts.buttons == true
+    for i, r in ipairs(P.rows) do
+      local boss = list[i]
+      r.boss = boss
+      r.row:SetVisible(boss ~= nil)
+      if boss then
+        local n = K.Count(boss.name)
+        r.name:SetText(boss.name)
+        r.name:SetStyle({ color = n > 0 and "@text" or DIM })
+        r.count:SetText(K.CountText(boss.name))
+        r.count:SetStyle({ color = n > 0 and BRIGHT or DIM })
+        r.row:SetTooltip(tooltipFor(boss))
+        -- s: settings (respawn - +), b: count - +, g: count - + greyed (the game counts it), n: none
+        local mode = (settings and "s") or (buttons and (K.FromGame(boss.name) and "g" or "b")) or "n"
+        if r.mode ~= mode then
+          r.mode = mode
+          r.tMinus:SetVisible(mode == "s"); r.tPlus:SetVisible(mode == "s")
+          local cb = mode == "b" or mode == "g"
+          r.minus:SetVisible(cb); r.plus:SetVisible(cb)
+          if cb then
+            local tint = (mode == "b") and GOLD or "#5a554c"
+            pcall(function() r.minus:SetTint(tint); r.plus:SetTint(tint) end)
+          end
+        end
+      end
+    end
+    P.empty:SetVisible(#list == 0)
+    P.total:SetText(K.TotalText())
+    P.hSpace[1]:SetVisible(settings); P.hSpace[2]:SetVisible(settings)
+    P.hSpace[3]:SetVisible(buttons and not settings); P.hSpace[4]:SetVisible(buttons and not settings)
+  end
+  -- the timers tick
+  for _, r in ipairs(P.rows) do
+    if r.boss then
+      local text, color = K.TimerText(r.boss, nowClock, settings)
+      if r.timerText ~= text then
+        r.timerText = text
+        r.timer:SetText(text)
+        r.timer:SetStyle({ color = color })
       end
     end
   end
-  P.empty:SetVisible(#list == 0)
-  P.total:SetText(K.TotalText())
 end
 
 -- ---------------------------------------------------------------------------

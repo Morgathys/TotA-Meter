@@ -2,7 +2,7 @@
 
 An extension of **TotA Meter** for Shroud of the Avatar. It needs TotA Meter 1.4.3 or later and does nothing on its own.
 
-Version 1.2.0 · slug `tota-bosses` · minimum Lua API 25 · requires `tota-meter`.
+Version 1.3.0 · slug `tota-bosses` · minimum Lua API 25 · requires `tota-meter`.
 
 ## Install
 Copy the `tota-bosses` folder into your Lua folder next to `tota-meter` (type `/lua path` to find it), `/lua reload`, then switch **TotA Meter DLC - Bosses count** ON in the Add-on Manager (a new add-on starts switched off).
@@ -12,8 +12,9 @@ The folder must be named `tota-bosses`, all lower case, or the game won't load i
 ## The skull tab
 The skull tab sits on the right of the TotA Meter HUD, after Buff Monitoring's hourglass. Hover it to open the list beside the HUD. Click it to keep the list open.
 
-- Each line is a boss that gives trophies or coffers (82 of them), with your kill count. Bosses you never killed are greyed out.
-- The list scrolls. Hover a line to see where the boss is found, what it rewards, where the count comes from, the next trophy and coffer step, and the date of your last kill.
+- Each line is a boss that gives trophies or coffers (82 of them): its name, its respawn timer, a `|`, then your kill count. Bosses you never killed are greyed out.
+- **Respawn timers** count down from your last kill of that boss (seen in combat chat, as your dead target, or with +): orange while it runs, `up` once the boss should be back, `--` before a first kill. Bosses with no respawn time show only the `|`.
+- The list scrolls. Hover a line to see where the boss is found, what it rewards, where the count comes from, the next trophy and coffer step, its respawn time and the date of your last kill.
 - The header shows your total kills and how many bosses you have killed.
 
 ## How kills are counted
@@ -22,7 +23,9 @@ The skull tab sits on the right of the TotA Meter HUD, after Buff Monitoring's h
 - **Bosses with no row** (a boss you never killed may have none yet) use the add-on's own count. A kill counts when the boss's death line shows in your combat chat, or when a boss you or your pet hit is then dead as your target. The same kill seen both ways counts once, and a boss that kills you is not a kill.
 
 ## Settings (gear)
-- **- and + buttons**, to correct a count by hand on bosses the game has no counter for.
+The settings open above the list, and the list then shows every boss with **- and +** around its respawn time: each click is 10 minutes (up to 24 hours; `off` = no timer). Torc'Dawl the Broken, Baern'Dawl the Lonely and the four Breach elemental lords start at 10 minutes.
+
+- **- and + buttons**, to correct a count by hand on bosses the game has no counter for (greyed out where the game counts).
 - **Count kills automatically**: switch it off to count only by hand.
 - **Use the game's kill counter where it has one** (on by default).
 - **Hide bosses never killed**.

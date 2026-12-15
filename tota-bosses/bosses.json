@@ -57,7 +57,8 @@
   "name": "Baern'Dawl the Lonely",
   "where": "Ruined Keep (Hidden Vale)",
   "trophy": true,
-  "coffer": false
+  "coffer": false,
+  "respawn": 10
  },
  {
   "name": "Binding Thrall",
@@ -87,7 +88,8 @@
   "name": "Brign, Lord of Water",
   "where": "The Breach (Slangehodde)",
   "trophy": true,
-  "coffer": false
+  "coffer": false,
+  "respawn": 10
  },
  {
   "name": "Bronze Clockwork Dragon",
@@ -183,7 +185,8 @@
   "name": "Gael, Lord of Air",
   "where": "The Breach (Slangehodde)",
   "trophy": true,
-  "coffer": false
+  "coffer": false,
+  "respawn": 10
  },
  {
   "name": "Garem Sloe",
@@ -345,7 +348,8 @@
   "name": "Pyre, Lord of Fire",
   "where": "The Breach (Slangehodde)",
   "trophy": true,
-  "coffer": false
+  "coffer": false,
+  "respawn": 10
  },
  {
   "name": "Quartermaster Lazarus Kell",
@@ -441,7 +445,8 @@
   "name": "Torc'Dawl the Broken",
   "where": "Ravensmoor (Hidden Vale)",
   "trophy": true,
-  "coffer": true
+  "coffer": true,
+  "respawn": 10
  },
  {
   "name": "Troll",
@@ -471,7 +476,8 @@
   "name": "Wrauk, Lord of Earth",
   "where": "The Breach (Slangehodde)",
   "trophy": true,
-  "coffer": false
+  "coffer": false,
+  "respawn": 10
  },
  {
   "name": "Xen Trohop, Spider Queen",
