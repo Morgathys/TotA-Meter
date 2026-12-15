@@ -2,7 +2,7 @@
 
 An extension of **TotA Meter** for Shroud of the Avatar. It needs TotA Meter 1.4.3 or later and does nothing on its own.
 
-Version 1.3.9 · slug `tota-buffs` · minimum Lua API 56 · requires `tota-meter`.
+Version 1.4.0 · slug `tota-buffs` · minimum Lua API 56 · requires `tota-meter`.
 
 ## Install
 Copy the `tota-buffs` folder into your Lua folder next to `tota-meter` (type `/lua path` to find it), `/lua reload`, then switch **TotA Meter DLC - Buff Monitoring** ON in the Add-on Manager.
@@ -33,6 +33,8 @@ Hover the hourglass tab on the right of the TotA Meter HUD; click it to keep the
 - **Food and potions**: added when you eat or drink one.
 
 The **tab's border** turns **orange** when any ticked buff (or a part of one, like Castle Atos' 1-day critical hit reduction) has 5 minutes or less left, and **flashes red** once one has worn off. Unticked buffs never colour it. A chat line also warns earlier for long buffs (a tenth of their length: at least 1 minute, at most 1 hour) and when one wears off, also when that happened while you were logged off.
+
+Click a list's heading (or its arrow) to fold it; a folded heading shows how many buffs it holds. Past a set height the lists scroll: change the height under **Panel** in the settings (gear), from 160 to 1000 (default 420), so the panel stays clear of your chat window.
 
 Untick a buff to stop its warnings. **x** removes a food, potion or skill buff until you take it again, empties a blessing place once it has worn off, and on a blessing still running clears the warning of a part that has worn off.
 
