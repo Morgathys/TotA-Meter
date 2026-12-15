@@ -500,23 +500,45 @@ function View.BuildHud()
     table.insert(headRow, 1, UI.Image{ texture = icon, width = 20, height = 20, style = { marginRight = 6 } })
   end
   local children = { UI.Row{ style = { alignItems = "center", marginBottom = 4 }, children = headRow } }
-  -- Experience since the last reset, under the title: Adv XP | Prod XP, half
-  -- the width each (owner, 2026-11-01), then a line before the metrics.
-  -- Each key sits next to its value, then the rate per hour (owner, 2026-11-03).
-  local function xpHalf(name)
-    local k = label(name, "dim", { fontSize = 12, whiteSpace = "nowrap" })
-    local v = label("0", "bright", { fontSize = 12, whiteSpace = "nowrap", marginLeft = 6 })
-    local r = label("", "dim", { fontSize = 11, whiteSpace = "nowrap", marginLeft = 5 })
-    return UI.Row{ style = { alignItems = "center", flexGrow = 1, flexShrink = 1, width = "50%" }, children = { k, v, r } }, v, r
-  end
-  local advHalf, advValue, advRate = xpHalf("Adv XP")
-  local prodHalf, prodValue, prodRate = xpHalf("Prod XP")
-  H.xp = { row = UI.Row{ style = { alignItems = "center", marginTop = 1, marginBottom = 1 }, children = { advHalf, prodHalf } },
-    adv = advHalf, prod = prodHalf, advValue = advValue, prodValue = prodValue, advRate = advRate, prodRate = prodRate }
-  children[#children + 1] = H.xp.row
+  -- 1.6.0 (owner, 2026-12-15): four sections with a thin line between them:
+  -- the game's date and time, the XP, the combat metrics, then gold and loot.
   local function separator()
-    return UI.Row{ style = { height = 1, backgroundColor = "#c7a66c55", marginTop = 5, marginBottom = 5, alignSelf = "stretch" } }
+    return UI.Row{ style = { height = 1, backgroundColor = "#c7a66c40", marginTop = 5, marginBottom = 5, alignSelf = "stretch" } }
   end
+  -- Season | moon phase | day or night | time of day, each an icon and a short
+  -- text (hover for the full name), refreshed with the HUD.
+  H.time = { cells = {} }
+  local timeCells = {}
+  for i, part in ipairs({ "season", "moon", "period", "clock" }) do
+    local holder = {}
+    holder.img = iconImage(M.TimeIcon("clock"), 16, { marginRight = 4 })
+    holder.text = label("-", "bright", { fontSize = 11, whiteSpace = "nowrap", flexShrink = 1 })
+    holder.cell = UI.Row{ style = { alignItems = "center", flexGrow = 1, flexShrink = 1, width = "25%" }, tooltip = "Game time",
+      children = holder.img and { holder.img, holder.text } or { holder.text } }
+    holder.part = part
+    H.time.cells[i] = holder
+    timeCells[#timeCells + 1] = holder.cell
+  end
+  H.time.row = UI.Row{ style = { alignItems = "center", marginTop = 1, marginBottom = 1 }, children = timeCells }
+  children[#children + 1] = H.time.row
+  H.sepTime = separator()
+  children[#children + 1] = H.sepTime
+  -- Experience since the last reset: one line each, total on the left and
+  -- XP/H on the right.
+  local function totalLine(key, rateKey, colour)
+    local k = label(key, "dim", { fontSize = 12, whiteSpace = "nowrap", width = 64 })
+    local vStyle = { fontSize = 12, whiteSpace = "nowrap", flexGrow = 1 }
+    if colour then vStyle.color = colour end
+    local v = label("0", "bright", vStyle)
+    local rk = label(rateKey, "dim", { fontSize = 12, whiteSpace = "nowrap", marginRight = 6 })
+    local r = label("-", "bright", { fontSize = 12, whiteSpace = "nowrap", textAlign = "right", width = 52 })
+    return UI.Row{ style = { alignItems = "center", marginTop = 1 }, children = { k, v, rk, r } }, v, r
+  end
+  local advRow, advValue, advRate = totalLine("Adv. XP:", "XP/H:")
+  local prodRow, prodValue, prodRate = totalLine("Prod. XP:", "XP/H:")
+  H.xp = { adv = advRow, prod = prodRow, advValue = advValue, prodValue = prodValue, advRate = advRate, prodRate = prodRate }
+  children[#children + 1] = advRow
+  children[#children + 1] = prodRow
   H.sepXp = separator()
   children[#children + 1] = H.sepXp
   for i, st in ipairs(HUD_STATS) do
@@ -546,26 +568,21 @@ function View.BuildHud()
     H.skills[i] = { row = row, name = name, values = values, icon = img }
     children[#children + 1] = row
   end
-  -- Loot of note at the bottom: the last artifact / crown / blueprint; hovering
-  -- it shows the game's tooltip with the last 20 (owner, 2026-10-28).
-  -- One thin line, as tall as the item's icon (owner, 2026-10-28): no title,
-  -- no counts. Always there (dim "No artifact yet" until something drops).
+  -- Gold, then right under it the loot of note (the last artifact / crown /
+  -- blueprint; hovering it shows the game's tooltip with the last 20).
+  H.sepLoot = separator()
+  children[#children + 1] = H.sepLoot
+  local goldRow, goldValue, goldRate = totalLine("Gold:", "Gold/H:", "@gold")
+  H.gold = { row = goldRow, value = goldValue, rate = goldRate }
+  children[#children + 1] = goldRow
   local L = { tip = nil }
   L.img = iconImage(M.MetricIcon("total"), 20, { marginRight = 6 })
   L.name = label("", "bright", { fontSize = 12, whiteSpace = "nowrap", flexShrink = 1, flexGrow = 1 })
-  L.row = UI.Row{ style = { alignItems = "center", height = 20 }, tooltip = M.LootTooltip(),
+  L.row = UI.Row{ style = { alignItems = "center", height = 20, marginTop = 3 }, tooltip = M.LootTooltip(),
     children = L.img and { L.img, L.name } or { L.name } }
   L.section = L.row
   H.loot = L
-  H.sepLoot = separator()
-  children[#children + 1] = H.sepLoot
   children[#children + 1] = L.section
-  -- Gold gained since the last reset and per hour, under the loot line.
-  local gk = label("Gold", "dim", { fontSize = 12, whiteSpace = "nowrap" })
-  local gv = label("0", "bright", { fontSize = 12, whiteSpace = "nowrap", marginLeft = 6, color = "@gold" })
-  local gr = label("", "dim", { fontSize = 11, whiteSpace = "nowrap", marginLeft = 5 })
-  H.gold = { row = UI.Row{ style = { alignItems = "center", marginTop = 4 }, children = { gk, gv, gr } }, value = gv, rate = gr }
-  children[#children + 1] = H.gold.row
   -- The panel keeps its natural height (no flexGrow), so GetSize() reports what
   -- its lines really need and the frame is fitted to it (see fitHud).
   H.w, H.h = 260, 200
@@ -603,22 +620,29 @@ local function layoutHud(skillCount)
   H.skillHead:SetVisible(skills > 0)
   local loot = show.loot == true
   H.loot.section:SetVisible(loot)
+  local clock = show.clock == true
+  H.time.row:SetVisible(clock)
   local adv, prod = show.advXp == true, show.prodXp == true
   local xp = adv or prod
-  H.xp.adv:SetVisible(adv); H.xp.prod:SetVisible(prod); H.xp.row:SetVisible(xp)
+  H.xp.adv:SetVisible(adv); H.xp.prod:SetVisible(prod)
   local metrics = rows > 0 or skills > 0
-  H.sepXp:SetVisible(xp and metrics)
   local gold = show.gold == true
   H.gold.row:SetVisible(gold)
-  H.sepLoot:SetVisible((loot or gold) and (metrics or xp))
-  local key = rows .. ":" .. cols .. ":" .. skills .. ":" .. tostring(loot) .. ":" .. tostring(adv) .. tostring(prod) .. tostring(gold)
+  local bottom = loot or gold
+  -- a line between two sections that are both shown
+  H.sepTime:SetVisible(clock and (xp or metrics or bottom))
+  H.sepXp:SetVisible(xp and (metrics or bottom))
+  H.sepLoot:SetVisible(bottom and metrics)
+  local key = rows .. ":" .. cols .. ":" .. skills .. ":" .. tostring(loot) .. ":" .. tostring(adv) .. tostring(prod) .. tostring(gold) .. tostring(clock)
   if key ~= hudLayoutKey then
     hudLayoutKey = key
     -- A generous first guess (lines are about 28 px tall in game); fitHud then
     -- sets the height the game actually laid out.
-    -- both XP halves with their /h need about 340 px
-    H.w = math.max((adv and prod) and 340 or 260, 190 + cols * 56)
-    H.h = 60 + rows * 30 + (skills > 0 and (30 + skills * 30) or 0) + (loot and 40 or 0) + (xp and 40 or 0) + (gold and 26 or 0)
+    -- the four date/time cells need about 300 px
+    H.w = math.max(clock and 300 or 260, 190 + cols * 56)
+    H.h = 60 + rows * 30 + (skills > 0 and (30 + skills * 30) or 0) + (loot and 34 or 0) + (adv and 28 or 0) + (prod and 28 or 0)
+      + (gold and 28 or 0) + (clock and 34 or 0)
+    H.minH = H.h
     H.panel:SetStyle({ width = H.w })
     applyHudSize()
   end
@@ -645,7 +669,10 @@ local function fitHud()
     local fw = measuredWidth(H.flyout)
     if fw then T.flyMeasured = math.ceil(fw) + 4 end
   end
-  local want = math.ceil(h) + 2
+  -- Never below the estimate for the lines shown: GetSize can report the
+  -- clipped height of a frame that is too small, which then never grew back
+  -- (1.5.0: the skills, gold and loot lines were cut off).
+  local want = math.max(math.ceil(h) + 2, H.minH or 0)
   if math.abs(want - H.h) > 1 then H.h = want end
   applyHudSize()
 end
@@ -690,9 +717,21 @@ local function refreshHud(now)
     r.row:SetVisible(on)
   end
   -- experience since the last reset: shown with or without a fight
-  local function rate(total) local r = M.PerHour(total) return r and ("(" .. M.Short(r) .. "/h)") or "" end
+  local function rate(total) local r = M.PerHour(total) return r and M.Short(r) or "-" end
   H.xp.advValue:SetText(M.Num(M.xp.adventurer)); H.xp.advRate:SetText(rate(M.xp.adventurer))
   H.xp.prodValue:SetText(M.Num(M.xp.producer)); H.xp.prodRate:SetText(rate(M.xp.producer))
+  -- the game's date and time: icons and texts change only when the game's do
+  if M.settings.hudShow.clock then
+    local info = M.GameTimeInfo()
+    for _, c in ipairs(H.time.cells) do
+      local part = info and info[c.part]
+      local text = part and part.text or "-"
+      if text ~= c.shown then c.text:SetText(text); c.shown = text end
+      local tip = part and part.tip or "The game clock is not ready yet"
+      if tip ~= c.tip then c.cell:SetTooltip(tip); c.tip = tip end
+      if part and part.icon then setIcon(c, c.img, M.TimeIcon(part.icon)) end
+    end
+  end
   if M.settings.hudShow.gold then
     H.gold.value:SetText(M.Num(M.xp.gold)); H.gold.rate:SetText(rate(M.xp.gold))
   end

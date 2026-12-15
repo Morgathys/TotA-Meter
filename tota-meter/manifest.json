@@ -2,7 +2,7 @@
   "manifest_version": 1,
   "slug": "tota-meter",
   "name": "TotA Meter",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "files": [
     "core.lua",
     "combos.lua",
