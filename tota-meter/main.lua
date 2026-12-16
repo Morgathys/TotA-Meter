@@ -269,7 +269,7 @@ end
 -- /tota
 -- ---------------------------------------------------------------------------
 
-local HELP = "/tota [export | setup | hud | debug | errors [clear]]. The Setup tab lists them all."
+local HELP = "/tota [export | setup | hud | weather | debug | errors [clear]]. The Setup tab lists them all."
 
 local function command(args)
   if type(args) == "table" then args = table.concat(args, " ") end
@@ -280,6 +280,7 @@ local function command(args)
   elseif cmd == "export" then M.View.Open("export")
   elseif cmd == "setup" then M.View.Open("hud")
   elseif cmd == "hud" then M.View.SetHudShown(not M.settings.hud)
+  elseif cmd == "weather" then M.PrintWeather()
   elseif cmd == "debug" then M.PrintDebug()
   elseif cmd == "errors" then M.PrintErrors(rest)
   else M.Say(HELP) end

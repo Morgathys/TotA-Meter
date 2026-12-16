@@ -513,12 +513,12 @@ function View.BuildHud()
   -- the name in each one's tooltip; the time of day keeps its digits.
   H.time = { cells = {} }
   local timeCells = {}
-  for i, part in ipairs({ "season", "moon", "period", "clock" }) do
+  for i, part in ipairs({ "season", "moon", "period", "weather", "wind", "clock" }) do
     local holder = {}
     holder.img = iconImage(M.TimeIcon("clock"), 18, { marginRight = part == "clock" and 4 or 0 })
     holder.text = label("-", "bright", { fontSize = 11, whiteSpace = "nowrap" })
     holder.text:SetVisible(part == "clock" or not holder.img)
-    holder.cell = UI.Row{ style = { alignItems = "center", marginRight = 12 }, tooltip = "Game time",
+    holder.cell = UI.Row{ style = { alignItems = "center", marginRight = 8 }, tooltip = "Game time",
       children = holder.img and { holder.img, holder.text } or { holder.text } }
     holder.part = part
     H.time.cells[i] = holder
@@ -530,13 +530,15 @@ function View.BuildHud()
   children[#children + 1] = H.sepTime
   -- Experience since the last reset: one line each, total on the left and
   -- XP/H on the right.
+  -- 1.7.0 (owner): the value right after its name, and the rates in one
+  -- column: every line has the same widths, so XP/H starts at the same place.
   local function totalLine(key, rateKey, colour)
-    local k = label(key, "dim", { fontSize = 12, whiteSpace = "nowrap", width = 58 })
-    local vStyle = { fontSize = 12, whiteSpace = "nowrap", flexGrow = 1 }
+    local k = label(key, "dim", { fontSize = 12, whiteSpace = "nowrap", width = 54 })
+    local vStyle = { fontSize = 12, whiteSpace = "nowrap", width = 76 }
     if colour then vStyle.color = colour end
     local v = label("0", "bright", vStyle)
-    local rk = label(rateKey, "dim", { fontSize = 12, whiteSpace = "nowrap", marginRight = 4 })
-    local r = label("-", "bright", { fontSize = 12, whiteSpace = "nowrap", textAlign = "right", width = 44 })
+    local rk = label(rateKey, "dim", { fontSize = 12, whiteSpace = "nowrap", width = 46 })
+    local r = label("-", "bright", { fontSize = 12, whiteSpace = "nowrap", textAlign = "right", flexGrow = 1 })
     return UI.Row{ style = { alignItems = "center", marginTop = 1 }, children = { k, v, rk, r } }, v, r
   end
   local advRow, advValue, advRate = totalLine("Adv. XP:", "XP/H:")
@@ -728,8 +730,16 @@ local function refreshHud(now)
   -- the game's date and time: icons and texts change only when the game's do
   if M.settings.hudShow.clock then
     local info = M.GameTimeInfo()
+    local weather = M.WeatherInfo()   -- nil where the scene has no sky
     for _, c in ipairs(H.time.cells) do
-      local part = info and info[c.part]
+      local part
+      if c.part == "weather" or c.part == "wind" then
+        part = weather and weather[c.part]
+        local on = part ~= nil
+        if on ~= c.on then c.cell:SetVisible(on); c.on = on end
+      else
+        part = info and info[c.part]
+      end
       local text = part and part.text or "-"
       if text ~= c.shown then c.text:SetText(text); c.shown = text end
       local tip = part and part.tip or "The game clock is not ready yet"

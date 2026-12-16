@@ -5,7 +5,7 @@
 TotaMeter = TotaMeter or {}
 local M = TotaMeter
 
-M.VERSION = "1.6.3"
+M.VERSION = "1.7.0"
 
 -- Slash commands (owner, 2026-10-30: /tota instead of /totameter), listed in
 -- the Setup tab and in the game's /help.
@@ -15,6 +15,7 @@ M.COMMAND_LIST = {
   { "/tota export", "Open the Export tab (codes for Tools of the Avatar)" },
   { "/tota setup", "Open this Setup tab" },
   { "/tota hud", "Show or hide the HUD" },
+  { "/tota weather", "The weather and wind now, and every condition TotA Meter has seen" },
   { "/tota debug", "Check that the meter receives and counts your combat lines" },
   { "/tota errors", "List the errors caught since the last reload" },
   { "/tota errors clear", "Forget the recorded errors" },
@@ -56,13 +57,15 @@ function M.MetricIcon(name)
   return { tex = tex, uv = { (i - 1) * w, 0, w, 1 }, key = "m:" .. name }
 end
 
--- Game date and time icons (1.6.0, owner 2026-12-15) and the HUD's gear (1.6.1):
--- time.png, 18 frames of 64 px side by side, in this order.
+-- Game date and time icons (1.6.0, owner 2026-12-15), the HUD's gear (1.6.1),
+-- weather and wind (1.7.0): time.png, 31 frames of 64 px side by side, in this order.
 M.TIME_SHEET_FILE = M.SLUG .. "/time.png"
 M.TIME_SHEET = { "spring", "summer", "autumn", "winter",
   "moon_new", "moon_waxing_crescent", "moon_first_quarter", "moon_waxing_gibbous",
   "moon_full", "moon_waning_gibbous", "moon_third_quarter", "moon_waning_crescent",
-  "day", "night", "dawn", "dusk", "clock", "gear" }
+  "day", "night", "dawn", "dusk", "clock", "gear",
+  "w_clear", "w_partly", "w_cloudy", "w_fog", "w_rain_light", "w_rain_heavy", "w_snow", "w_storm", "w_siege", "w_unknown",
+  "wind_calm", "wind_light", "wind_heavy" }
 local timeIndex = {}
 for i, n in ipairs(M.TIME_SHEET) do timeIndex[n] = i end
 local timeTexture = nil
@@ -127,6 +130,103 @@ function M.GameTimeInfo()
   out.clock = { icon = "clock", text = string.format("%02d:%02d", hh, mm),
     tip = string.format("Game time %02d:%02d, day %d of month %d, year %d", hh, mm, t.Day or 0, t.Month or 0, t.Year or 0) }
   return out
+end
+
+-- ---------------------------------------------------------------------------
+-- Weather and wind (1.7.0, owner 2026-12-15), as the compass shows them:
+-- ShroudGetWeather() (API 14) gives weather / weatherKey, wind / windKey
+-- ("Calm", "Light", "Heavy") and windToward ("N" .. "NW"), or nil without a sky.
+-- The docs do not list the weather keys, so every condition seen is kept
+-- (account saved var "weatherSeen") and listed by /tota weather; a key the
+-- icons do not know yet shows the "?" cloud.
+-- ---------------------------------------------------------------------------
+
+M.weatherSeen = { weather = {}, wind = {} }
+
+function M.LoadWeatherSeen()
+  local saved = ShroudGetSavedVar("weatherSeen", "account")
+  M.weatherSeen = { weather = {}, wind = {} }
+  if type(saved) ~= "table" then return end
+  for _, part in ipairs({ "weather", "wind" }) do
+    if type(saved[part]) == "table" then
+      for k, v in pairs(saved[part]) do
+        if type(k) == "string" and type(v) == "string" then M.weatherSeen[part][k] = v end
+      end
+    end
+  end
+end
+
+local function rememberWeather(part, key, name)
+  if type(key) ~= "string" or key == "" then return end
+  if M.weatherSeen[part][key] == nil then
+    M.weatherSeen[part][key] = (type(name) == "string" and name ~= "") and name or key
+    ShroudSetSavedVar("weatherSeen", M.weatherSeen, "account")
+  end
+end
+
+-- weather key / name -> icon of time.png
+function M.WeatherIcon(key, name)
+  local k = string.lower(tostring(key or "") .. " " .. tostring(name or ""))
+  local has = function(...) for _, w in ipairs({ ... }) do if string.find(k, w, 1, true) then return true end end return false end
+  if has("siege") then return "w_siege" end
+  if has("thunder", "storm", "lightning") then return "w_storm" end
+  if has("snow", "blizzard", "sleet", "hail") then return "w_snow" end
+  if has("precip", "rain", "drizzle", "shower", "downpour") then
+    return has("heavy", "downpour", "torrent") and "w_rain_heavy" or "w_rain_light"
+  end
+  if has("fog", "mist", "haze", "smog") then return "w_fog" end
+  if has("partly", "partial", "scattered", "few", "broken") then return "w_partly" end
+  if has("cloud", "overcast", "grey", "gray") then return "w_cloudy" end
+  if has("clear", "sunny", "fair", "sun") then return "w_clear" end
+  return "w_unknown"
+end
+
+local WIND_ICON = { calm = "wind_calm", light = "wind_light", heavy = "wind_heavy" }
+
+-- The HUD's weather and wind cells, or nil when the scene has no sky.
+function M.WeatherInfo()
+  if type(ShroudGetWeather) ~= "function" then return nil end
+  local ok, raw = pcall(ShroudGetWeather)
+  if not ok or raw == nil then M.lastWeather = nil return nil end
+  local w = {}   -- the game may hand back an object: read each field with care
+  for _, k in ipairs({ "weather", "weatherKey", "wind", "windKey", "windToward" }) do
+    local okK, v = pcall(function() return raw[k] end)
+    if okK and type(v) == "string" then w[k] = v end
+  end
+  M.lastWeather = w
+  rememberWeather("weather", w.weatherKey, w.weather)
+  rememberWeather("wind", w.windKey, w.wind)
+  local out = {}
+  if (w.weatherKey or "") ~= "" or (w.weather or "") ~= "" then
+    local name = (w.weather or "") ~= "" and w.weather or w.weatherKey
+    out.weather = { icon = M.WeatherIcon(w.weatherKey, w.weather), text = name, tip = "Weather: " .. name }
+  end
+  if (w.windKey or "") ~= "" or (w.wind or "") ~= "" then
+    local name = (w.wind or "") ~= "" and w.wind or w.windKey
+    local toward = (w.windToward or "") ~= "" and (" toward " .. w.windToward) or ""
+    out.wind = { icon = WIND_ICON[string.lower(w.windKey or "")] or "wind_light", text = name, tip = "Wind: " .. name .. toward }
+  end
+  return out
+end
+
+-- /tota weather
+function M.PrintWeather()
+  local now = M.WeatherInfo()
+  local w = M.lastWeather
+  M.Say(w and string.format("now: weather %q (key %q) · wind %q (key %q) toward %q", tostring(w.weather), tostring(w.weatherKey),
+    tostring(w.wind), tostring(w.windKey), tostring(w.windToward)) or "now: no sky in this scene (no weather)")
+  for _, part in ipairs({ "weather", "wind" }) do
+    local keys = {}
+    for k in pairs(M.weatherSeen[part]) do keys[#keys + 1] = k end
+    table.sort(keys)
+    local list = {}
+    for _, k in ipairs(keys) do
+      local icon = part == "weather" and M.WeatherIcon(k, M.weatherSeen[part][k]) or (WIND_ICON[string.lower(k)] or "?")
+      list[#list + 1] = k .. " = " .. M.weatherSeen[part][k] .. " [" .. icon .. "]"
+    end
+    M.Say(string.format("%s seen so far (%d): %s", part, #keys, #keys > 0 and table.concat(list, " · ") or "none yet"))
+  end
+  return now
 end
 
 -- A skill's own game icon (ShroudGetSkills().icon, else ShroudGetSkillIcon by
@@ -218,7 +318,7 @@ end
 
 -- What the HUD shows (owner, 2026-10-28): each line can be switched on or off.
 M.HUD_ITEMS = {
-  { key = "clock", label = "Game season, moon, day or night and time (top line)" },
+  { key = "clock", label = "Game season, moon, day or night, weather, wind and time (top line)" },
   { key = "advXp", label = "Adventurer XP and XP/hour since reset" },
   { key = "prodXp", label = "Producer XP and XP/hour since reset" },
   { key = "dps", label = "DPS" },
@@ -262,6 +362,7 @@ function M.LoadSettings()
   M.tests = type(h) == "table" and h or {}
   M.LoadLoot()
   M.LoadXp()
+  M.LoadWeatherSeen()
 end
 
 function M.SaveSettings()
