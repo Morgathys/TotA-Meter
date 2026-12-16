@@ -2,7 +2,7 @@
 
 DPS meter for **Shroud of the Avatar**, made for [Tools of the Avatar](https://tota.149600000.xyz). It counts only **your** damage and **your pet's**; other players and party members are ignored.
 
-Version 1.7.0 · slug `tota-meter` · minimum Lua API 25.
+Version 1.7.1 · slug `tota-meter` · minimum Lua API 25.
 
 ## Install
 1. Copy this `tota-meter` folder into your Lua folder (type `/lua path` in game to find it), or unzip the release zip there.
@@ -17,7 +17,7 @@ The **Build Tester** (5-minute runs, KPIs and the Build Tester code for the site
 ## HUD
 From top to bottom, with a thin line between the sections (1.6.0):
 1. **The game's date and time**: icons for the season, the moon phase, day or night, the weather and the wind, then the time of day. They follow the game clock and the compass; hover an icon for its name (the wind's says which way it blows). Where the scene has no sky, the weather and wind icons are hidden. `/tota weather` shows the weather now and every weather and wind TotA Meter has seen so far.
-2. **Adv. XP** and **Prod. XP** gained since the last reset, each with its **XP/H**.
+2. **Adv.XP** and **Prod.XP** gained since the last reset, each with its **XP/H**.
 3. **Combat**: DPS, peak, total, critical, then your top skills.
 4. **Gold** gained since the last reset with its **Gold/H**, and right under it the last item of note you looted.
 

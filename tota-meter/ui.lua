@@ -530,19 +530,21 @@ function View.BuildHud()
   children[#children + 1] = H.sepTime
   -- Experience since the last reset: one line each, total on the left and
   -- XP/H on the right.
-  -- 1.7.0 (owner): the value right after its name, and the rates in one
-  -- column: every line has the same widths, so XP/H starts at the same place.
+  -- 1.7.1 (owner): "Adv.XP: 14,698,284   XP/H: 1.23M": each value right after
+  -- its name, and the rate part starts at the same place on every line (the
+  -- name and value sit in a box of the same width).
   local function totalLine(key, rateKey, colour)
-    local k = label(key, "dim", { fontSize = 12, whiteSpace = "nowrap", width = 54 })
-    local vStyle = { fontSize = 12, whiteSpace = "nowrap", width = 76 }
+    local k = label(key, "dim", { fontSize = 12, whiteSpace = "nowrap" })
+    local vStyle = { fontSize = 12, whiteSpace = "nowrap", marginLeft = 4 }
     if colour then vStyle.color = colour end
     local v = label("0", "bright", vStyle)
-    local rk = label(rateKey, "dim", { fontSize = 12, whiteSpace = "nowrap", width = 46 })
-    local r = label("-", "bright", { fontSize = 12, whiteSpace = "nowrap", textAlign = "right", flexGrow = 1 })
-    return UI.Row{ style = { alignItems = "center", marginTop = 1 }, children = { k, v, rk, r } }, v, r
+    local left = UI.Row{ style = { alignItems = "center", width = 126 }, children = { k, v } }
+    local rk = label(rateKey, "dim", { fontSize = 12, whiteSpace = "nowrap" })
+    local r = label("-", "bright", { fontSize = 12, whiteSpace = "nowrap", marginLeft = 4 })
+    return UI.Row{ style = { alignItems = "center", marginTop = 1 }, children = { left, rk, r } }, v, r
   end
-  local advRow, advValue, advRate = totalLine("Adv. XP:", "XP/H:")
-  local prodRow, prodValue, prodRate = totalLine("Prod. XP:", "XP/H:")
+  local advRow, advValue, advRate = totalLine("Adv.XP:", "XP/H:")
+  local prodRow, prodValue, prodRate = totalLine("Prod.XP:", "XP/H:")
   H.xp = { adv = advRow, prod = prodRow, advValue = advValue, prodValue = prodValue, advRate = advRate, prodRate = prodRate }
   children[#children + 1] = advRow
   children[#children + 1] = prodRow
