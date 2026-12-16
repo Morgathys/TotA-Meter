@@ -5,7 +5,7 @@
 TotaMeter = TotaMeter or {}
 local M = TotaMeter
 
-M.VERSION = "1.7.1"
+M.VERSION = "1.7.2"
 
 -- Slash commands (owner, 2026-10-30: /tota instead of /totameter), listed in
 -- the Setup tab and in the game's /help.
@@ -58,7 +58,8 @@ function M.MetricIcon(name)
 end
 
 -- Game date and time icons (1.6.0, owner 2026-12-15), the HUD's gear (1.6.1),
--- weather and wind (1.7.0): time.png, 31 frames of 64 px side by side, in this order.
+-- weather and wind (1.7.0): time.png, 31 frames of 64 px in this order, laid out
+-- in a grid of TIME_COLS columns (1.7.2: a texture may be 1024 px a side at most).
 M.TIME_SHEET_FILE = M.SLUG .. "/time.png"
 M.TIME_SHEET = { "spring", "summer", "autumn", "winter",
   "moon_new", "moon_waxing_crescent", "moon_first_quarter", "moon_waxing_gibbous",
@@ -66,6 +67,7 @@ M.TIME_SHEET = { "spring", "summer", "autumn", "winter",
   "day", "night", "dawn", "dusk", "clock", "gear",
   "w_clear", "w_partly", "w_cloudy", "w_fog", "w_rain_light", "w_rain_heavy", "w_snow", "w_storm", "w_siege", "w_unknown",
   "wind_calm", "wind_light", "wind_heavy" }
+M.TIME_COLS, M.TIME_ROWS = 16, 2
 local timeIndex = {}
 for i, n in ipairs(M.TIME_SHEET) do timeIndex[n] = i end
 local timeTexture = nil
@@ -76,8 +78,9 @@ function M.TimeIcon(name)
   end
   local i = timeIndex[name]
   if timeTexture < 0 or not i then return nil end
-  local w = 1 / #M.TIME_SHEET
-  return { tex = timeTexture, uv = { (i - 1) * w, 0, w, 1 }, key = "t:" .. name }
+  local w, h = 1 / M.TIME_COLS, 1 / M.TIME_ROWS
+  local col, row = (i - 1) % M.TIME_COLS, math.floor((i - 1) / M.TIME_COLS)
+  return { tex = timeTexture, uv = { col * w, row * h, w, h }, key = "t:" .. name }
 end
 
 local MOON = {
