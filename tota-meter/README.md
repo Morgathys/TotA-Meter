@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/Morgathys/TotA-Meter/raw/main/docs/images/icon.png" width="72" alt="TotA Meter icon">
+  <img src="https://github.com/Morgathys/TotA-Meter/blob/main/tota-meter/icon.png?raw=true" width="72" alt="TotA Meter icon">
 </p>
 
 <h1 align="center">TotA Meter</h1>
