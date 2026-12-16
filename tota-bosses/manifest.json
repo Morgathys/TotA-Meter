@@ -2,7 +2,7 @@
   "manifest_version": 1,
   "slug": "tota-bosses",
   "name": "TotA Meter DLC - Bosses count",
-  "version": "1.0.0",
+  "version": "1.3.4",
   "files": [
     "bosses.lua"
   ],
@@ -11,7 +11,7 @@
   "dependencies": [
     "tota-meter"
   ],
-  "description": "An extension of TotA Meter (needs TotA Meter 1.4.3). A skull tab on the TotA Meter HUD opens the list of the 82 bosses that give trophies or coffers, one thin line each, with how many times you killed them. Kills are counted from your combat chat and your dead target, and kept in step with the game's coffer counters and trophies. A setting adds - and + buttons to correct a count.",
+  "description": "An extension of TotA Meter (needs TotA Meter 1.4.3). A skull tab on the TotA Meter HUD opens the list of the 82 bosses that give trophies or coffers, one thin line each, with how many times you killed them. Counts come from the game's own achievement counters where it has them, and from your combat chat and dead target elsewhere. A setting adds - and + buttons to correct a count.",
   "author": "Tools of the Avatar",
   "data_files": [
     "bosses.json"
