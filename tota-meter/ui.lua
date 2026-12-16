@@ -1127,8 +1127,6 @@ local function buildWindow()
     bar[#bar + 1] = tabs[t[1]]
   end
   host = UI.Column{ style = { paddingLeft = 14, paddingRight = 14, paddingTop = 10, paddingBottom = 14 } }
-  bar[#bar + 1] = label("", "dim", { flexGrow = 1 })
-  bar[#bar + 1] = label("v" .. M.VERSION, "dim", { fontSize = 12, alignSelf = "center", marginRight = 12 })
   win = UI.Window{ id = "tm_main", title = "TotA Meter " .. M.VERSION, width = 800, height = 620, minWidth = 480, minHeight = 260,
     escCloses = true, children = {
       UI.Row{ style = { paddingLeft = 10, paddingTop = 6, paddingBottom = 6 }, children = bar },
