@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/Morgathys/TotA-Meter/raw/main/docs/images/buffs-icon.png" width="72" alt="Buff Monitoring icon">
+  <img src="../docs/images/buffs-icon.png" width="72" alt="Buff Monitoring icon">
 </p>
 
 <h1 align="center">TotA Meter DLC - Buff Monitoring</h1>
@@ -15,7 +15,7 @@ Version 1.4.1 · slug `tota-buffs` · minimum Lua API 56 · an extension of [Tot
 
 ## Hotbar strips: your skill buffs at a glance
 
-<img src="https://github.com/Morgathys/TotA-Meter/raw/main/docs/images/buffs-hotbar.png" width="900" alt="Buff strips above the combat bar">
+<img src="../docs/images/buffs-hotbar.png" width="900" alt="Buff strips above the combat bar">
 
 A thin strip sits over each combat-deck slot whose skill puts a buff on you, and shows its state without a look at the buff bar:
 
@@ -31,7 +31,7 @@ Behind the strips is a library of **65 skill rules** checked against the game: w
 
 ## The Buff tab: every long buff in one place
 
-<img src="https://github.com/Morgathys/TotA-Meter/raw/main/docs/images/buffs-panel.png" width="360" align="right" alt="The Buff Monitoring panel">
+<img src="../docs/images/buffs-panel.png" width="360" align="right" alt="The Buff Monitoring panel">
 
 Hover the hourglass tab on the right of the TotA Meter HUD; click it to keep the panel open.
 
@@ -46,7 +46,7 @@ Hover the hourglass tab on the right of the TotA Meter HUD; click it to keep the
 
 ## Settings: make it yours
 
-<img src="https://github.com/Morgathys/TotA-Meter/raw/main/docs/images/buffs-settings.png" width="360" align="right" alt="Buff Monitoring settings">
+<img src="../docs/images/buffs-settings.png" width="360" align="right" alt="Buff Monitoring settings">
 
 Open them with the panel's **gear**.
 
