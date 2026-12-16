@@ -21,7 +21,7 @@
 local UI = Shroud.UI
 local K = {}
 
-K.VERSION = "1.3.4"
+K.VERSION = "1.3.5"
 K.SLUG = "tota-bosses"
 K.TAB_ID = "bosses"
 K.AFTER_TAB = "buffs"   -- our tab sits after Buff Monitoring's (owner, 2026-12-14)
@@ -591,8 +591,8 @@ function K.TotalText()
   return string.format("%d kills, %d/%d bosses", kills, bosses, #K.BOSSES)
 end
 
-local function toggle(caption, key, after)
-  return PUI.Toggle{ text = caption, value = S.opts[key] == true,
+local function toggle(caption, key, after, tip)
+  return PUI.Toggle{ text = caption, value = S.opts[key] == true, tooltip = tip,
     onChange = function(_, on)
       S.opts[key] = on == true
       markDirty()
@@ -602,11 +602,13 @@ end
 
 local function buildSettings()
   return PUI.Column{ visible = false, children = {
-    toggle("- and + buttons, on bosses the game has no counter for", "buttons"),
-    toggle("Count kills automatically (combat chat and dead target)", "auto"),
-    toggle("Use the game's kill counter where it has one", "sync", function(on) if on then syncPending = true end end),
+    -- short captions: the panel is 290 px wide (owner, 2026-12-16: they were cut off)
+    toggle("- and + buttons on kill counts", "buttons", nil, "Correct a count by hand, on bosses the game has no counter for"),
+    toggle("Count kills automatically", "auto", nil, "From your combat chat and your dead target"),
+    toggle("Use the game's kill counters", "sync", function(on) if on then syncPending = true end end,
+      "Where the achievement journal counts a boss, show its number"),
     toggle("Hide bosses never killed", "hideZero"),
-    toggle("Most kills first (else by name)", "byKills"),
+    toggle("Most kills first", "byKills", nil, "Otherwise by name"),
     toggle("Chat line on each kill", "chat"),
   } }
 end
@@ -616,7 +618,7 @@ function K.BuildPanel(UIx)
   P = { rows = {}, settingsOpen = false }
   P.title = lbl("Boss kills", "title", { fontSize = 14, whiteSpace = "nowrap", flexShrink = 0 })
   P.version = lbl("v" .. K.VERSION, "dim", { fontSize = 9, whiteSpace = "nowrap", marginLeft = 5, flexGrow = 1 })
-  P.total = lbl("", "dim", { fontSize = 10, marginRight = 6, whiteSpace = "nowrap" })
+  P.total = lbl("", "dim", { fontSize = 10, marginRight = 6, whiteSpace = "nowrap", flexShrink = 1 })
   P.settings = buildSettings()
   local gearTex = packageTexture("gear.png")
   local gearCell = nil
@@ -630,7 +632,6 @@ function K.BuildPanel(UIx)
     P.settingsOpen = not P.settingsOpen
     P.settings:SetVisible(P.settingsOpen)
     P.list:SetStyle({ height = P.settingsOpen and K.LIST_H_SETTINGS or K.LIST_H })
-    P.title:SetText(P.settingsOpen and "Boss kills: settings" or "Boss kills")
     paintGear()
     panelDirty = true
   end
@@ -640,7 +641,7 @@ function K.BuildPanel(UIx)
     gearPic = PUI.Button{ text = "*", onClick = toggleSettings, style = { fontSize = 12, paddingLeft = 6, paddingRight = 6, paddingTop = 0, paddingBottom = 0 } }
   end
   gearCell = PUI.Column{ tooltip = "Settings", style = { alignItems = "center", justifyContent = "center",
-    paddingLeft = 2, paddingRight = 2, paddingTop = 2, paddingBottom = 2, borderWidth = 1, borderRadius = 4 }, children = { gearPic } }
+    paddingLeft = 2, paddingRight = 2, paddingTop = 2, paddingBottom = 2, borderWidth = 1, borderRadius = 4, flexShrink = 0 }, children = { gearPic } }
   -- column heads: Boss ........ Respawn | Kills
   local head = { fontSize = 9, height = 13, whiteSpace = "nowrap", flexShrink = 0 }
   P.hSpace = {}
