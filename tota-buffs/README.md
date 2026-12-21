@@ -1,47 +1,80 @@
-# TotA Meter DLC - Buff Monitoring
+<p align="center">
+  <img src="../docs/images/buffs-icon.png" width="72" alt="Buff Monitoring icon">
+</p>
 
-An extension of **TotA Meter** for Shroud of the Avatar. It needs TotA Meter 1.4.3 or later and does nothing on its own.
+<h1 align="center">TotA Meter DLC - Buff Monitoring</h1>
 
-Version 1.3.8 · slug `tota-buffs` · minimum Lua API 56 · requires `tota-meter`.
+<p align="center"><b>Never fight without your buffs again.</b><br>
+Buff timers right above your combat bar and a single tab for every blessing, long buff, food and potion, for <b>Shroud of the Avatar</b>.</p>
 
-## Install
-Copy the `tota-buffs` folder into your Lua folder next to `tota-meter` (type `/lua path` to find it), `/lua reload`, then switch **TotA Meter DLC - Buff Monitoring** ON in the Add-on Manager.
+---
 
-## Hotbar strips
-A thin strip sits above each combat-deck slot whose rune puts a buff on you (a rune locked in the slot, or the only rune assigned to it):
-- **green** while the buff runs; the fill is the time left,
-- **orange** in its last 5 seconds,
-- **red** when it is missing: flashing in combat, dark red otherwise.
+Ever pulled a boss and realised Enlightenment had faded, your Devotional blessing ran out yesterday, or you missed the window to cast Aetheric Feedback after that big critical? **Buff Monitoring watches all of it for you.** Thin strips on your combat bar tell you which skill buffs are running and which need recasting. A tab on the TotA Meter HUD keeps your long buffs together, and a warning comes before any of them runs out.
 
-**Click a strip** to switch it off for that skill (for a buff you only use when needed, like Sprint): a faint grey line stays in its place, and clicking that line switches it back on. Hover a strip to see its skill.
+Version 1.4.2 · slug `tota-buffs` · minimum Lua API 56 · an extension of [TotA Meter](../tota-meter/README.md) (1.4.3 or later), free and open source.
 
-Slots without a buff rune show nothing.
+## Hotbar strips: your skill buffs at a glance
 
-**Skill rules** (`rules.json`, built from the skill sheet): each skill that gives a timed buff is shown in one place only. **Hotbar**: a strip over its slot, never in the panel. **Long buffs** (a charged Air's Embrace, Douse...): in the panel under Long skill buffs, never a strip, even when the skill is on your combat bar. A buff with a strong short part and a weaker longer part is timed by the longer one, unless its rule names the effect to time. A skill missing from the rules gets a strip once the add-on has seen it give you a buff shorter than 10 minutes (longer ones go to the panel).
+<img src="../docs/images/buffs-hotbar.png" width="900" alt="Buff strips above the combat bar">
 
-**Trigger windows**: a skill whose bonus needs something to happen first (Aetheric Feedback after a spell critical, Answering Blow after a block) makes its strip **flash bright magenta and white** when it happens, draining over the window: cast it now. The window shows even while the skill's buff runs, and ends as soon as you cast it. The window grows with your level in that school's specialization, when it is one the Oracle gave you (otherwise it stays at its shortest): Riposte, Answering Blow and Opportunity Strike 2 s at specialization 0 up to 4.5 s at 100, Aetheric Feedback 4 to 6.5 s; Fortify Defenses is always 2 s. Casting it, or the window running out, ends it. Such a skill never shows red. Triggers: spell critical, weapon critical, critical heal, a critical hit you take, dodge, parry, block (what your combat chat shows).
+A thin strip sits over each combat-deck slot whose skill puts a buff on you, and shows its state without a look at the buff bar:
 
-**Size** (gear): **1** a small dot (colour only), **2** a short strip, **3** the full strip. Each sits centred over its slot.
+- **Green** while the buff runs, emptying as the time runs down.
+- **Orange** in its last 5 seconds: recast now.
+- **Red** when it's missing, and **flashing** in combat, so you can't miss it.
+- **Flashing magenta and white** when a **trigger window** opens: Aetheric Feedback after a spell critical, Riposte after a parry, Answering Blow after a block, Opportunity Strike after a dodge, Fortify Defenses after a critical you take. The strip drains over the window and stops as soon as you cast. The window follows your specialization, as the Oracle set it.
+- **Songs** too: bard songs count down even though the game gives them no timer.
+- **Click a strip** to switch it off for a skill you use only when needed (Sprint...); click its faint line to switch it back on.
+- **Out of combat mode** (Z), the strips hide along with the game's combat bar.
 
-**Placement:** the strips are built to the game's combat bar, so they only need moving when you move the bar. Tick **Alignment guide** in Settings and move them with **< > ^ v** (10 or 1 unit steps; **Reset** puts them back), or drag the small grip at the frame's top-left corner (unlock the HUD if it is hidden).
+Behind the strips is a library of **65 skill rules** checked against the game: which effect to time, which skills are long buffs rather than combat buffs, and which have a trigger window.
 
-## Long buffs: the TotA Meter tab
+## The Buff tab: every long buff in one place
+
+<img src="../docs/images/buffs-panel.png" width="360" align="right" alt="The Buff Monitoring panel">
+
 Hover the hourglass tab on the right of the TotA Meter HUD; click it to keep the panel open.
 
-- **Blessings**, in fixed places: Devotional (2, 5 days), Attunement shrines (2, 3 days), Adventure (2, 3 days), Castle Atos (1: health/focus 3 days, critical hit reduction 1 day), Dungeon "Stack" blessings from The Rise (1: 7 days, 24 hours, 4 hours). The shorter effects of Atos and Dungeon blessings show under their name.
-- **Long skill buffs and other blessings**: any skill buff of 10 minutes or more (Enlightenment...), added when you cast it.
+- **Blessings in their own places**: Devotional (2), Attunement shrines (2), Adventure (2), Castle Atos and Dungeon, each with its own icon. An empty place keeps its icon, so you can see what's missing. Shorter parts, like Castle Atos' 1-day critical hit reduction, have their own timer.
+- **Long skill buffs and other blessings**: Enlightenment, Immolation, Celestial Blessing, a charged Air's Embrace, appear the moment you cast them.
 - **Food and potions**: added when you eat or drink one.
+- **The tab warns you**: its border turns **orange** when a buff you follow has 5 minutes or less left, and **flashes red** once one has worn off. A chat line warns earlier, and you still get it for a buff that ran out while you were logged off.
+- **Your list, your rules**: untick a buff to stop its warnings, **x** to remove it until you take it again.
+- **Tidy**: fold any list by its heading (a folded heading shows how many buffs it holds). The panel scrolls past the height you choose, so it never runs under your chat window.
 
-The **tab's border** turns **orange** when any ticked buff (or a part of one, like Castle Atos' 1-day critical hit reduction) has 5 minutes or less left, and **flashes red** once one has worn off. Unticked buffs never colour it. A chat line also warns earlier for long buffs (a tenth of their length: at least 1 minute, at most 1 hour) and when one wears off, also when that happened while you were logged off.
+<br clear="right">
 
-Untick a buff to stop its warnings. **x** removes a food, potion or skill buff until you take it again, empties a blessing place once it has worn off, and on a blessing still running clears the warning of a part that has worn off.
+## Settings: make it yours
 
-Times come from the buff bar itself: the add-on reads the time left from two places in the game and keeps the shorter (`/totabuffs` shows both).
+<img src="../docs/images/buffs-settings.png" width="360" align="right" alt="Buff Monitoring settings">
+
+Open them with the panel's **gear**.
+
+- **Strips** on or off.
+- **Size**: **1** a dot, **2** a short strip, **3** a full strip over each slot.
+- **Placement**: the strips line up with the game's combat bar on their own. If you move the bar, tick **Alignment guide** and move them with **< > ^ v**, or put them back with **Reset**.
+- **Panel height**: how tall the lists get before they scroll (160 to 1000).
+- **Warnings**: a chat message before a buff ends and when it wears off, and a spoken warning in the game's English voice if you want one.
+
+<br clear="right">
+
+## Install
+
+1. Install [TotA Meter](../tota-meter/README.md) 1.4.3 or later first: Buff Monitoring does nothing on its own.
+2. Download the latest `tota-buffs-<version>.zip` from [Releases](https://github.com/Morgathys/TotA-Meter/releases), and unzip it into your Lua folder (type `/lua path` in game to find it). You should have `<Lua folder>/tota-buffs/manifest.json`; the folder must be named `tota-buffs`, or the game won't load it.
+3. Type `/lua reload`, then switch **TotA Meter DLC - Buff Monitoring** ON in the Add-on Manager (a new add-on starts switched off).
 
 ## Commands
-- `/totabuffs` lists the buffs on you and where the add-on puts them (to check the groups).
+
+- `/totabuffs` lists the buffs on you and where the add-on puts them, with their effects and times.
 - `/totabuffs hotbar` shows or hides the hotbar strips.
 - `/totabuffs deck` shows, for each combat slot, the skill, its rule, and the buff and time the add-on finds for it.
-- `/totabuffs trace` logs for 60 s every critical, dodge, parry and block the add-on receives, and the windows it opens.
+- `/totabuffs trace` logs for 60 s every critical, dodge, parry and block the add-on receives, and the windows they open.
 - `/totabuffs where` prints the strips' place and size (as a share of the screen, so it fits any resolution).
 - `/totabuffs reset` forgets every followed buff (the hotbar settings stay).
+
+## How it works
+
+- **Strips**: a strip shows over a slot whose skill is locked there or is the only one assigned to it. Each skill shows in one place only. A **Hotbar** skill gets a strip and stays out of the panel. A **Long buffs** skill (a charged Air's Embrace, Douse...) appears in the panel and never gets a strip, even when it's on your combat bar. A buff with a strong short part and a weaker longer part is timed by the longer part, unless its rule names the effect to time. A skill missing from `rules.json` gets a strip once the add-on has seen it give you a buff shorter than 10 minutes; longer ones go to the panel.
+- **Trigger windows**: Riposte, Answering Blow and Opportunity Strike last from 2 s at specialization 0 to 4.5 s at 100, and Aetheric Feedback from 4 to 6.5 s. Fortify Defenses is always 2 s. A specialization only counts when it's one the Oracle gave you. A trigger skill never shows red.
+- **Times** come from the game's buff list: the add-on reads the time left in two places and keeps the shorter (`/totabuffs` shows both). Songs, which the game gives no time left for, are counted from when they appear. A song recast before it ends keeps its old countdown.

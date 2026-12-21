@@ -16,7 +16,7 @@
 local UI = Shroud.UI
 local B = {}
 
-B.VERSION = "1.3.8"
+B.VERSION = "1.4.2"
 B.SLUG = "tota-buffs"
 B.TAB_ICON_FILE = B.SLUG .. "/tab.png"
 B.PIXEL_FILE = B.SLUG .. "/px.png"   -- a TRANSPARENT square: the strips are images (bars cannot be clicked,
@@ -32,6 +32,7 @@ B.ABSENT_EARLY = 60    -- ... when it still had more than 2 minutes to run (load
 B.SAVE_EVERY = 10      -- seconds between saves of the state (and at logout)
 B.POOL_SKILL = 8       -- rows for long skill buffs
 B.POOL_ITEM = 10       -- rows for food and potions
+B.MAX_H = 420          -- default most the buff lists take before they scroll (1.4.0)
 B.PANEL_W = 340
 
 -- Blessings with a fixed number of places (sotawiki.org "Blessings", 2026-12).
@@ -77,7 +78,7 @@ local function defaults()
     ignored = {},        -- name -> true: removed while active, back the next time it is taken
     known = {},          -- rune name -> longest buff seen from it (hotbar: the rune gives a buff)
     hotOff = {},         -- rune name -> true: its strip is switched off (clicked; a faint line stays to switch it back on)
-    opts = { chat = true, voice = false },
+    opts = { chat = true, voice = false, maxH = 420, closed = {} },
     -- 1.0.8: slotW = a strip's width only; pitch = slot start to slot start; extra = what slots
     -- 5 -> 6 add to the pitch (the owner: width changed every strip's place in 1.0.7)
     -- 1.1.0: the combat bar's slots are fixed in the game (only the whole bar moves), so the
@@ -232,6 +233,9 @@ local function loadRules()
         windowMax = (windowMax and window and windowMax > window) and windowMax or nil,
         spec = (type(r.spec) == "string" and r.spec ~= "") and r.spec or nil,
         skill = r.skill,
+        -- the buff's name when the game lists it under another one (Evasion's
+        -- buff is "Tumble", seen 2026-12-20)
+        buffName = (type(r.buffName) == "string" and r.buffName ~= "") and r.buffName or nil,
         buff = r.buff ~= false,
         show = (r.show == "long") and "long" or "hotbar",
         effect = (type(r.effect) == "string" and r.effect ~= "") and string.lower(r.effect) or nil,
@@ -495,7 +499,9 @@ local function track(now)
       rec.effects = rec.effects or {}
       local seen = {}
       for _, e in ipairs(b.effects) do
-        if kind == "blessing" and e.total > 0 and e.total < b.total - 60 and e.label ~= "" then
+        -- only real parts of the blessings in fixed places: "None" is the game's
+        -- placeholder line, and Celestial Blessing's parts change when recast (1.3.9)
+        if kind == "blessing" and group and e.total > 0 and e.total < b.total - 60 and e.label ~= "" and e.label ~= "None" then
           seen[e.label] = true
           rec.effects[e.label] = { total = e.total, endsAt = t + e.rem }
           local we = warnAt(e.total)
@@ -504,7 +510,15 @@ local function track(now)
         end
       end
       for label, e in pairs(rec.effects) do
-        if not seen[label] and e.endsAt > t + 5 then e.endsAt = t end
+        if not group or label == "None" then
+          rec.effects[label] = nil      -- kept by 1.3.8 and earlier: forget it
+        elseif not seen[label] and e.endsAt > t + 120 then
+          rec.effects[label] = nil      -- gone long before its end: the buff changed, not a part that wore off
+        elseif not seen[label] and e.endsAt > t then
+          e.endsAt = t
+        end
+      end
+      for label, e in pairs(rec.effects) do
         if e.endsAt <= t then
           if not (rec.warned and rec.warned["end:" .. label]) then
             warn(rec, "end:" .. label, "[ff5050]" .. dn(name) .. ": " .. label .. " has worn off.[-]", nil)
@@ -631,8 +645,17 @@ end
 -- effect (a skill with a strong short part and a longer weaker one is timed by
 -- the longer one). A rule with a trigger and an effect counts only that effect
 -- (Aetheric Feedback: the regeneration, not the +Focus).
-local function buffTime(name)
+local function liveFor(name)
   local b = live[name] or liveLower[B.Key(name)]
+  if not b then
+    local rule = ruleFor(name)
+    if rule and rule.buffName then b = live[rule.buffName] or liveLower[B.Key(rule.buffName)] end
+  end
+  return b
+end
+
+local function buffTime(name)
+  local b = liveFor(name)
   if not b then return nil end
   local rule = ruleFor(name)
   if rule and rule.effect then
@@ -1062,6 +1085,30 @@ local function section(title)
   return lbl(title, "heading", { fontSize = 12, marginTop = 8, marginBottom = 2 })
 end
 
+-- A list's heading that folds it (1.4.0): click the arrow or the title. The
+-- elements are TotA Meter's (the panel is): the click only flips the saved
+-- state and folds the rows, all inside the panel.
+local function foldHead(key, title)
+  local h = { key = key, title = title, rows = {} }
+  local function flip()
+    S.opts.closed = S.opts.closed or {}
+    S.opts.closed[key] = (not S.opts.closed[key]) or nil
+    markDirty()
+    if P and P.applyFolds then P.applyFolds() end
+  end
+  local open, closed = packageTexture("chev_open.png"), packageTexture("chev_closed.png")
+  h.arrow = (open and closed) and PUI.Image{ texture = open, width = 12, height = 12, onClick = flip,
+    style = { marginRight = 5, flexShrink = 0 } } or nil
+  h.texOpen, h.texClosed = open, closed
+  h.label = PUI.Button{ text = title, onClick = flip, style = { fontSize = 12, color = "@gold", backgroundColor = "#00000000",
+    borderWidth = 0, paddingLeft = 0, paddingRight = 0, paddingTop = 0, paddingBottom = 0, flexShrink = 1 } }
+  local kids = {}
+  if h.arrow then kids[#kids + 1] = h.arrow end
+  kids[#kids + 1] = h.label
+  h.row = PUI.Row{ style = { alignItems = "center", marginTop = 8, marginBottom = 2 }, children = kids }
+  return h
+end
+
 -- Size 1 / 2 / 3: the chosen one in gold. Its buttons are TotA Meter's (the
 -- panel is), so they only change S.hot.size; our own tick re-lays the strips.
 local function sizeRow()
@@ -1105,6 +1152,21 @@ local function moveRow()
     stepBtn, b("Reset", function() B.Move(nil) end) } }
 end
 
+-- The most the buff lists take on screen before they scroll (1.4.0).
+local function heightRow()
+  local value = lbl("", "text", { fontSize = 11, width = 44, textAlign = "right" })
+  local function show() value:SetText(tostring(S.opts.maxH or B.MAX_H)) end
+  show()
+  return PUI.Row{ style = { alignItems = "center", marginTop = 4 }, children = {
+    lbl("Height", "dim", { fontSize = 11, width = 96 }),
+    PUI.Slider{ min = 160, max = 1000, step = 20, value = S.opts.maxH or B.MAX_H, style = { flexGrow = 1 },
+      onChange = function(_, v)
+        S.opts.maxH = math.floor((tonumber(v) or B.MAX_H) + 0.5); show(); markDirty()
+        if P and P.fit then P.fit(true) end
+      end },
+    value } }
+end
+
 local function buildSettings()
   local kids = {
     section("Hotbar"),
@@ -1114,6 +1176,8 @@ local function buildSettings()
       { fontSize = 10, whiteSpace = "wrap", marginTop = 2 }),
     moveRow(),
     sizeRow(),
+    section("Panel"),
+    heightRow(),
     section("Warnings"),
     toggle("Chat message before a buff ends and when it wears off", function() return S.opts.chat end, function(on) S.opts.chat = on end),
     toggle("Spoken warning (English game voice)", function() return S.opts.voice end, function(on) S.opts.voice = on end),
@@ -1124,7 +1188,9 @@ end
 function B.BuildPanel(UIx)
   PUI = UIx or UI
   P = { groups = {}, skills = {}, items = {} }
-  P.title = lbl("Buff Monitoring", "title", { fontSize = 14, flexGrow = 1 })
+  P.title = lbl("Buff Monitoring", "title", { fontSize = 14 })
+  -- the version beside the title, small and dim (1.4.1)
+  P.version = lbl("v" .. B.VERSION, "dim", { fontSize = 11, marginLeft = 6, flexGrow = 1 })
   P.settings = buildSettings()
   -- 1.2.2: a gear (not a "Settings" button); lit while the settings show, and
   -- the settings replace the buff lists (hotbar and warnings only)
@@ -1139,7 +1205,7 @@ function B.BuildPanel(UIx)
   local function toggleSettings()
     P.settingsOpen = not P.settingsOpen
     P.settings:SetVisible(P.settingsOpen)
-    P.content:SetVisible(not P.settingsOpen)
+    P.scroll:SetVisible(not P.settingsOpen)
     P.title:SetText(P.settingsOpen and "Buff Monitoring: settings" or "Buff Monitoring")
     paintGear()
   end
@@ -1151,33 +1217,69 @@ function B.BuildPanel(UIx)
   gearCell = PUI.Column{ tooltip = "Settings", style = { alignItems = "center", justifyContent = "center",
     paddingLeft = 3, paddingRight = 3, paddingTop = 3, paddingBottom = 3, borderWidth = 1, borderRadius = 4 }, children = { gearPic } }
   local kids = {}
-  kids[#kids + 1] = section("Blessings")
+  -- 1.4.0: each list folds under its heading; the lists scroll past a height
+  local function body(h)
+    h.body = PUI.Column{ children = {} }
+    kids[#kids + 1] = h.row
+    kids[#kids + 1] = h.body
+    return h
+  end
+  P.heads = {
+    body(foldHead("blessings", "Blessings")),
+    body(foldHead("skills", "Long skill buffs and other blessings")),
+    body(foldHead("items", "Food and potions")),
+  }
+  local hb, hs, hi = P.heads[1], P.heads[2], P.heads[3]
   for _, g in ipairs(B.GROUPS) do
     P.groups[g.key] = {}
     for i = 1, g.cap do
       local r = makeRow(true)
       r.group:SetText(i == 1 and g.label or "")
       P.groups[g.key][i] = r
-      kids[#kids + 1] = r.row
+      hb.body:Add(r.row)
     end
   end
-  kids[#kids + 1] = section("Long skill buffs and other blessings")
   P.skillEmpty = lbl("None yet: they appear when you cast them.", "dim", { fontSize = 11 })
-  kids[#kids + 1] = P.skillEmpty
+  hs.body:Add(P.skillEmpty)
   for i = 1, B.POOL_SKILL do
-    local r = makeRow(false); r.row:SetVisible(false); P.skills[i] = r; kids[#kids + 1] = r.row
+    local r = makeRow(false); r.row:SetVisible(false); P.skills[i] = r; hs.body:Add(r.row)
   end
-  kids[#kids + 1] = section("Food and potions")
   P.itemEmpty = lbl("None yet: they appear when you eat or drink one.", "dim", { fontSize = 11 })
-  kids[#kids + 1] = P.itemEmpty
+  hi.body:Add(P.itemEmpty)
   for i = 1, B.POOL_ITEM do
-    local r = makeRow(false); r.row:SetVisible(false); P.items[i] = r; kids[#kids + 1] = r.row
+    local r = makeRow(false); r.row:SetVisible(false); P.items[i] = r; hi.body:Add(r.row)
   end
-  P.content = PUI.Column{ children = kids }
+  P.content = PUI.Column{ style = { flexShrink = 0, paddingRight = 8 }, children = kids }
+  P.scroll = PUI.Scroll{ style = { flexShrink = 0 }, children = { P.content } }
+  P.scrollH = nil
+
+  function P.applyFolds()
+    local closed = S.opts.closed or {}
+    for _, h in ipairs(P.heads) do
+      local shut = closed[h.key] == true
+      h.body:SetVisible(not shut)
+      if h.arrow then h.arrow:SetTexture(shut and h.texClosed or h.texOpen) end
+      h.label:SetText(h.title .. ((shut and h.count and h.count > 0) and ("  (" .. h.count .. ")") or ""))
+    end
+    P.fit(true)
+  end
+
+  -- The scroll box takes the lists' own height, up to the chosen most.
+  function P.fit(force)
+    local _, ch = P.content:GetSize()
+    local most = S.opts.maxH or B.MAX_H
+    local want = ch and math.min(math.ceil(ch) + 2, most) or most
+    if force or not P.scrollH or math.abs(want - P.scrollH) > 1 then
+      P.scrollH = want
+      P.scroll:SetStyle({ height = want })
+    end
+  end
+
   local root = PUI.Column{ style = { flexShrink = 0 }, children = {
-    PUI.Row{ style = { alignItems = "center", marginBottom = 2 }, children = { P.title, gearCell } },
-    P.settings, P.content } }
+    PUI.Row{ style = { alignItems = "center", marginBottom = 2 }, children = { P.title, P.version, gearCell } },
+    P.settings, P.scroll } }
   paintGear()
+  P.applyFolds()
   return root
 end
 
@@ -1200,8 +1302,18 @@ function B.RefreshPanel(now)
       fillRow(r, name and S.recs[name] or nil, t, g.key)
     end
   end
-  fillPool(P.skills, sorted({ skill = true, blessing = true }), P.skillEmpty, t)
-  fillPool(P.items, sorted({ food = true, potion = true }), P.itemEmpty, t)
+  local skills, items = sorted({ skill = true, blessing = true }), sorted({ food = true, potion = true })
+  fillPool(P.skills, skills, P.skillEmpty, t)
+  fillPool(P.items, items, P.itemEmpty, t)
+  -- a folded list shows how many it holds
+  local nb = 0
+  for _, g in ipairs(B.GROUPS) do nb = nb + #(S.slots[g.key] or {}) end
+  local counts = { blessings = nb, skills = #skills, items = #items }
+  local changed = false
+  for _, h in ipairs(P.heads) do
+    if h.count ~= counts[h.key] then h.count = counts[h.key]; changed = true end
+  end
+  if changed then P.applyFolds() else P.fit(false) end
 end
 
 -- ---------------------------------------------------------------------------
@@ -1246,7 +1358,7 @@ local function deckReport()
       local rem, total = buffTime(name)
       ShroudConsoleLog(string.format("[Buff Monitoring] slot %d: %s | rule: %s | learned: %s | buff found: %s | strip: %s", i % 10, name,
         rule and ((rule.show or "?") .. (rule.effect and (", watches \"" .. rule.effect .. "\"") or "")) or "none",
-        S.known[name] and span(S.known[name]) or "no", (live[name] or liveLower[B.Key(name)]) and (rem and (span(rem) .. " left") or "yes, but no time") or "no",
+        S.known[name] and span(S.known[name]) or "no", liveFor(name) and (rem and (span(rem) .. " left") or "yes, but no time") or "no",
         S.hotOff[name] and "off" or (hasTrigger(name) and "trigger" or (givesBuff(name) and "yes" or "no"))))
     end
   end
