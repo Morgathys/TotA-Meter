@@ -2,7 +2,7 @@
   "manifest_version": 1,
   "slug": "tota-buffs",
   "name": "TotA Meter DLC - Buff Monitoring",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "files": [
     "buffs.lua"
   ],

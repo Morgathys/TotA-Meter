@@ -11,7 +11,7 @@ Buff timers right above your combat bar and a single tab for every blessing, lon
 
 Ever pulled a boss and realised Enlightenment had faded, your Devotional blessing ran out yesterday, or you missed the window to cast Aetheric Feedback after that big critical? **Buff Monitoring watches all of it for you.** Thin strips on your combat bar tell you which skill buffs are running and which need recasting. A tab on the TotA Meter HUD keeps your long buffs together, and a warning comes before any of them runs out.
 
-Version 1.4.1 · slug `tota-buffs` · minimum Lua API 56 · an extension of [TotA Meter](../tota-meter/README.md) (1.4.3 or later), free and open source.
+Version 1.4.2 · slug `tota-buffs` · minimum Lua API 56 · an extension of [TotA Meter](../tota-meter/README.md) (1.4.3 or later), free and open source.
 
 ## Hotbar strips: your skill buffs at a glance
 

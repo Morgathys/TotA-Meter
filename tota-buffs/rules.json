@@ -88,7 +88,8 @@
   "show": "long"
  },
  {
-  "skill": "Evasion"
+  "skill": "Evasion",
+  "buffName": "Tumble"
  },
  {
   "skill": "Flourish"

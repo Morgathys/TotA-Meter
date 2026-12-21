@@ -16,7 +16,7 @@
 local UI = Shroud.UI
 local B = {}
 
-B.VERSION = "1.4.1"
+B.VERSION = "1.4.2"
 B.SLUG = "tota-buffs"
 B.TAB_ICON_FILE = B.SLUG .. "/tab.png"
 B.PIXEL_FILE = B.SLUG .. "/px.png"   -- a TRANSPARENT square: the strips are images (bars cannot be clicked,
@@ -233,6 +233,9 @@ local function loadRules()
         windowMax = (windowMax and window and windowMax > window) and windowMax or nil,
         spec = (type(r.spec) == "string" and r.spec ~= "") and r.spec or nil,
         skill = r.skill,
+        -- the buff's name when the game lists it under another one (Evasion's
+        -- buff is "Tumble", seen 2026-12-20)
+        buffName = (type(r.buffName) == "string" and r.buffName ~= "") and r.buffName or nil,
         buff = r.buff ~= false,
         show = (r.show == "long") and "long" or "hotbar",
         effect = (type(r.effect) == "string" and r.effect ~= "") and string.lower(r.effect) or nil,
@@ -642,8 +645,17 @@ end
 -- effect (a skill with a strong short part and a longer weaker one is timed by
 -- the longer one). A rule with a trigger and an effect counts only that effect
 -- (Aetheric Feedback: the regeneration, not the +Focus).
-local function buffTime(name)
+local function liveFor(name)
   local b = live[name] or liveLower[B.Key(name)]
+  if not b then
+    local rule = ruleFor(name)
+    if rule and rule.buffName then b = live[rule.buffName] or liveLower[B.Key(rule.buffName)] end
+  end
+  return b
+end
+
+local function buffTime(name)
+  local b = liveFor(name)
   if not b then return nil end
   local rule = ruleFor(name)
   if rule and rule.effect then
@@ -1346,7 +1358,7 @@ local function deckReport()
       local rem, total = buffTime(name)
       ShroudConsoleLog(string.format("[Buff Monitoring] slot %d: %s | rule: %s | learned: %s | buff found: %s | strip: %s", i % 10, name,
         rule and ((rule.show or "?") .. (rule.effect and (", watches \"" .. rule.effect .. "\"") or "")) or "none",
-        S.known[name] and span(S.known[name]) or "no", (live[name] or liveLower[B.Key(name)]) and (rem and (span(rem) .. " left") or "yes, but no time") or "no",
+        S.known[name] and span(S.known[name]) or "no", liveFor(name) and (rem and (span(rem) .. " left") or "yes, but no time") or "no",
         S.hotOff[name] and "off" or (hasTrigger(name) and "trigger" or (givesBuff(name) and "yes" or "no"))))
     end
   end
